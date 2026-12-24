@@ -26,7 +26,7 @@ def font(style,size,korean=BODY,bold=False):
   if qn('w:'+k) in rf.attrib:del rf.attrib[qn('w:'+k)]
  w=OxmlElement('w:w');w.set(qn('w:val'),'90');rp.append(w)
  spacing=OxmlElement('w:spacing');spacing.set(qn('w:val'),'-4');rp.append(spacing)
-for name,size,k,b in [('Normal',10,BODY,False),('Title',17,BODY,False),('Subtitle',15,BODY,False),('Heading 1',11,HEAD,True),('Heading 2',11,HEAD,True),('Heading 3',10,HEAD,True),('Caption',9,HEAD,False),('Footer',9,BODY,False)]:font(D.styles[name],size,k,b)
+for name,size,k,b in [('List Bullet',10,BODY,False),('Normal',10,BODY,False),('Title',17,BODY,False),('Subtitle',15,BODY,False),('Heading 1',11,HEAD,True),('Heading 2',11,HEAD,True),('Heading 3',10,HEAD,True),('Caption',9,HEAD,False),('Footer',9,BODY,False)]:font(D.styles[name],size,k,b)
 D.styles['Subtitle'].font.italic=False
 for el in D.styles['Title'].element.xpath('./w:pPr/w:pBdr/w:bottom'):el.set(qn('w:val'),'nil')
 f=D.styles['Normal'].paragraph_format;f.line_spacing=1.38;f.space_after=Pt(4);f.first_line_indent=Pt(10);f.widow_control=True
@@ -148,6 +148,8 @@ for idx,(title,blocks) in enumerate(c.SECTIONS):
   link(x,'GitHub: Yamin310702/bytetrack-association-study',c.GITHUB,9)
  for kind,data in blocks:
   if kind=='p':p(data)
+  elif kind=='point':
+   x=p(data,'List Bullet');x.alignment=WD_ALIGN_PARAGRAPH.LEFT;x.paragraph_format.first_line_indent=Pt(-8);x.paragraph_format.left_indent=Pt(8);x.paragraph_format.space_after=Pt(6);x.paragraph_format.keep_together=True
   elif kind=='sub':p(re.sub(r'^\d+\.\d+\.\s*','',data),'Heading 3')
   elif kind=='eq':equation(data)
   elif kind=='table':wide_table(data)

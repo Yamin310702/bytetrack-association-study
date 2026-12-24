@@ -7,3 +7,5 @@
 - Expanded future work: frozen independent validation, per-cause failure analysis, controlled motion ablations, permitted real-world pilot footage, and a measured latency budget.
 - Removed the student's self-reference [13] and all references to it. Retained the required GitHub link in the appendix and all twelve external sources.
 - Kept measured values, data-split limitations, unfavorable results and a brief truthful AI-assistance acknowledgement. No invented experiments or personal anecdotes.
+
+- Reorganized real-world future research into six concrete bullet points: field pilot, occlusion recovery, generalization, runtime, appearance-memory quality and practical evaluation.
