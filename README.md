@@ -81,3 +81,7 @@ Colab 바로 열기: [Baseline 평가](https://colab.research.google.com/github/
 - Yifu Zhang et al. *ByteTrack: Multi-Object Tracking by Associating Every Detection Box*. ECCV 2022. [Paper](https://arxiv.org/abs/2110.06864), [official code](https://github.com/FoundationVision/ByteTrack).
 - [MOT17 dataset](https://motchallenge.net/data/MOT17/).
 - [TrackEval evaluator](https://github.com/JonathonLuiten/TrackEval).
+
+## Small code-only download
+
+[Download the final execution code ZIP](final_2026/code_only/V138_Final_Code_Only.zip). Contains the final model runtime, comparison/evaluation helpers and two Kaggle notebooks. Historical experiments, reports, results and external model/data assets are excluded. The full training-source archive remains available separately.

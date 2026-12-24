@@ -28,3 +28,7 @@ Generative AI assisted code development, documentation and checking. The project
 ## Final report
 
 The preferred course-format Korean report and editable Word file are `report/20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.pdf` and `.docx`. They follow the supplied template/example structure, with documented legacy-font substitutions and full-width technical exhibits. The earlier `_REVIEW` draft is retained as an archive. See the report submission note and `TEMPLATE_ADAPTATION_NOTES.md`.
+
+## Small code-only download
+
+[Download the final execution code ZIP](code_only/V138_Final_Code_Only.zip). Contains the final model runtime, comparison/evaluation helpers and two Kaggle notebooks. Historical experiments, reports, results and external model/data assets are excluded. The full training-source archive remains available separately.
