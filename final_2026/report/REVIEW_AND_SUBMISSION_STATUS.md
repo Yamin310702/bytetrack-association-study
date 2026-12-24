@@ -1,9 +1,9 @@
-# Preferred report version and submission notes
+# Current report and submission status
 
-Use `20233523_YaminMyatAung_CV_Final_Report_TEMPLATE.pdf` and its editable `.docx` for the current course-format version. The earlier `_REVIEW` files are retained as the pre-template draft.
+Use `20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.pdf` and its editable `.docx`. This 16-page Korean revision follows the supplied course format and adds the project's starting point, documented research difficulties, final achievements and remaining limitations, and realistic future work. The earlier `_REVIEW` and `_TEMPLATE` files are archived versions.
 
-The HWP template was subsequently supplied and opened in Hancom HWP Viewer; the example PDF was read in full. Applied: bilingual title/author/summary block, English abstract, keywords, two-column body, Roman sections, numbered equations, captions and references. Wide technical exhibits span both columns for readability. Installed HCR Batang/Dotum fonts substitute for the specified legacy families; this is not a claim of exact legacy-font or native HWP editing equivalence. See TEMPLATE_ADAPTATION_NOTES.md.
+Self-reference [13] has been removed from this current report; all twelve external references and the required GitHub link remain. Measured numerical table values are unchanged. A brief truthful AI-assistance acknowledgement remains. See EDITORIAL_CHANGE_LOG.md.
 
-The research report retains the audited measurements and limitations. Code and related results are published under `final_2026/` in this repository. Original model/image/GT assets remain separate dependencies. Historical training scripts may require original caches; see SOURCE_MAP.md.
+The supplied HWP and example were inspected. Installed HCR Batang/Dotum substitute for the specified legacy fonts. Wide exhibits span both columns for readability. No private professor template or raw fonts are redistributed.
 
-Review personal details before submission. The stated course deadline is 2026-12-24 23:55 KST. Publishing on GitHub does not submit the PDF to eClass; no eClass submission has been performed.
+Code and results are in this repository. Full dataset/GT/model weights remain separate dependencies; historical training code may require original caches. Review personal details before submission. The stated deadline is 2026-12-24 23:55 KST. GitHub publication does not submit to eClass; no eClass upload has been performed.

@@ -122,23 +122,23 @@ def equation(text):
  x.paragraph_format.tab_stops.add_tab_stop(Cm(7.65),WD_ALIGN_PARAGRAPH.RIGHT)
  x.add_run('\t('+str(eq_n)+')').font.size=Pt(9)
 
-x=p('학습 기반 ID 재연결을 결합한\n모듈형 다중 객체 추적기의 구현과 분석','Title',center=True)
+x=p(c.TITLE.replace('모듈형','\n모듈형',1),'Title',center=True)
 x.paragraph_format.space_after=Pt(10)
 x=p('중앙대학교 소프트웨어학부 야민먓아웅 (20233523)',size=11,center=True);x.paragraph_format.space_after=Pt(8)
-x=p('Implementation and Analysis of a Modular Multi-Object Tracker\nwith Learned ID Re-Linking','Subtitle',center=True);x.paragraph_format.space_after=Pt(8)
+x=p('A Modular Multi-Object Tracking System\nfor Maintaining Identity Through Occlusion','Subtitle',center=True);x.paragraph_format.space_after=Pt(8)
 x=p('Yamin Myat Aung',size=10,center=True);x.paragraph_format.space_after=Pt(9)
 p('요  약',size=11,center=True)
-ko='본 프로젝트에서는 사전학습 YOLOv8n과 OSNet에 자체 Kalman filter, 단계별 매칭 및 학습 기반 ID 재연결을 결합하였다. 공유 YOLO 특징을 이용하는 Motion MLP와 candidate/no-match 및 person·continuity head를 역전파로 학습하고 고정 안전 규칙을 적용하였다. 동일 YOLO 검출을 사용한 MOT17 개발 장면 04·05·11의 2,787프레임 비교에서 대표 seed의 IDF1은 59.164→64.914, HOTA는 46.999→52.066으로 높아졌으며 FN은 28,557→24,519로 줄었다. 반면 FP·IDSW·Frag와 실행 비용은 증가하였다. 별도 T4 세션에서는 사용되지 않는 OSNet classifier만 제거하여 출력과 정확도를 유지하면서 allocated GPU memory를 6.67 MiB 줄였다. 본 결과는 원 논문의 benchmark 재현이나 모든 지표에서의 우월성을 의미하지 않으며, 구현·학습·실패 분석과 자원 비용 검증을 함께 보고한다.'
+ko=c.KOREAN_SUMMARY
 x=p(ko,size=9.2);x.paragraph_format.line_spacing=1.23;x.paragraph_format.space_after=Pt(7)
 p('Abstract',size=11,center=True)
-en='This project combines pretrained YOLOv8n and OSNet with a custom Kalman filter, staged association, and learned ID re-linking. A motion MLP using shared YOLO features and candidate/no-match, continuity, and person heads were trained by backpropagation, then used with a fixed safety guard. With identical YOLO detections on 2,787 frames from the previously used MOT17 development scenes 04, 05, and 11, primary-seed IDF1 increased from 59.164 to 64.914 and HOTA from 46.999 to 52.066; FN decreased from 28,557 to 24,519. FP, identity switches, fragmentation, and runtime increased. In a separate T4 session, removing only the unused OSNet classifier preserved measured outputs and accuracy while reducing peak allocated GPU memory by 6.67 MiB. The results describe an accuracy–cost trade-off, not overall superiority or reproduction of the original paper benchmark.'
+en=c.ENGLISH_ABSTRACT
 x=p(en,size=9.2);x.paragraph_format.line_spacing=1.15;x.paragraph_format.space_after=Pt(6)
 p('Key words',size=10,center=True)
 x=p('Multi-object tracking, ByteTrack, ID re-linking, Motion MLP, Output equivalence',size=9.2,center=True);x.paragraph_format.space_after=Pt(9)
 column(2)
 # Reorganize into the example's six major sections; preserve every research block.
-major={0:'Ⅰ. 서  론',2:'Ⅱ. 제안 시스템과 모듈 구현',6:'Ⅲ. 학습 및 실험 설계',8:'Ⅳ. 결과 및 분석',13:'Ⅴ. 결론',14:'Ⅵ. 부록'}
-subtitles={0:'1. 연구 배경과 목표',1:'2. 관련 연구와 비교 기준',2:'1. 전체 구조와 정보 흐름',3:'2. 기본 추적 모듈',4:'3. 공유 특징 Motion MLP',5:'4. 외형 메모리와 ID 재연결',6:'1. 학습 조건과 모듈 검증',7:'2. 최종 평가 설계',8:'1. 공식 ByteTrack 정확도 비교',9:'2. GT 위치 오차',10:'3. 시간 및 공간 비용',11:'4. 출력 보존 classifier 제거',12:'5. 실패 사례와 피드백 분석',14:'코드와 재현 자료'}
+major={0:'Ⅰ. 서  론',2:'Ⅱ. 시스템 구성과 모듈 구현',6:'Ⅲ. 학습 및 실험 설계',8:'Ⅳ. 결과 및 분석',13:'Ⅴ. 결론과 향후 연구',14:'Ⅵ. 부록'}
+subtitles={0:'1. 연구 배경과 목표',1:'2. 관련 연구와 비교 기준',2:'1. 전체 구조와 정보 흐름',3:'2. 기본 추적 모듈',4:'3. 공유 특징 Motion MLP',5:'4. 외형 메모리와 ID 재연결',6:'1. 학습 조건과 모듈 검증',7:'2. 최종 평가 설계',8:'1. 공식 ByteTrack 정확도 비교',9:'2. GT 위치 오차',10:'3. 시간 및 공간 비용',11:'4. 출력 보존 classifier 제거',12:'5. 연구 중 어려움과 해결 과정',14:'코드와 재현 자료'}
 for idx,(title,blocks) in enumerate(c.SECTIONS):
  if blocks and blocks[0][0] in ['fig','table']:column(1)
  if idx in major:p(major[idx],'Heading 1')
@@ -163,7 +163,7 @@ for reference,target in c.REFERENCES:
  if len(label)>65:label={'12':'PyTorch numerical-accuracy documentation'}.get(reference[1:3],label)
  link(x,label,target,8.5)
 column(1)  # Balance the final reference columns before the document ends.
-name='20233523_YaminMyatAung_CV_Final_Report_TEMPLATE'
+name='20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL'
 D.save(HERE/(name+'.docx'))
 (HERE/'TEMPLATE_ADAPTATION_NOTES.md').write_text('''# Course-template adaptation
 

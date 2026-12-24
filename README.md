@@ -4,7 +4,7 @@
 
 최종 **Combined V138**의 코드, 학습/분석 소스, 실행 노트북과 검증 결과는 **[final_2026](final_2026/README.md)** 에 정리했습니다.
 
-- [한국어 최종보고서 PDF](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_TEMPLATE.pdf) / [편집 가능한 Word](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_TEMPLATE.docx)
+- [한국어 최종보고서 PDF](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.pdf) / [편집 가능한 Word](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.docx)
 - [모듈 및 학습 코드 안내](final_2026/SOURCE_MAP.md)
 - [동일 YOLO 검출의 공식 ByteTrack 비교 노트북](final_2026/notebooks/V138_vs_Official_ByteTrack_Kaggle_T4.ipynb)
 - [검증된 결과와 프로토콜](final_2026/verified_results/)

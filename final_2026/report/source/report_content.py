@@ -1,194 +1,442 @@
-"""Korean final-report narrative; numbered citations follow the professor's format."""
+"""Student-voice Korean report; measurements retained from verified project results."""
+
 from pathlib import Path
-import csv,json
+
+import json
+
 HERE=Path(__file__).resolve().parent
+
 GITHUB='https://github.com/Yamin310702/bytetrack-association-study'
-TITLE='학습 기반 ID 재연결을 결합한 모듈형 다중 객체 추적기의 구현과 분석'
+
+TITLE='가림 상황의 ID 유지를 위한 모듈형 다중 객체 추적 시스템 구현과 분석'
+
 SUBTITLE='동일 검출 조건의 ByteTrack 비교와 출력 보존 GPU 메모리 최적화'
-ABSTRACT=(
- '본 프로젝트는 사람이 가려졌다가 다시 나타날 때 이전 ID를 유지하는 문제를 다룬다. 사전학습 YOLOv8n과 OSNet을 사용하고, Kalman 예측, IoU 계산, 할당, 트랙 생명주기 및 학습 기반 ID 재연결 모듈을 구성하였다. YOLO 내부 특징을 이용하는 Motion MLP와 candidate/no-match 및 person·continuity head를 역전파로 학습한 뒤, 학습된 점수와 고정된 안전 규칙을 결합하였다.',
- '최종 비교에서는 공식 ByteTrack 추적기와 Combined V138에 정확히 같은 YOLO 검출을 입력하였다. 이미 개발에 사용한 MOT17의 04·05·11 장면 전체 2,787프레임에서 대표 seed의 IDF1은 59.164에서 64.914로, HOTA는 46.999에서 52.066으로 높아졌고 FN은 28,557에서 24,519로 줄었다. 반면 FP, ID switch, fragmentation은 증가했으며 전체 파이프라인은 약 4.15배 느렸다. 따라서 모든 지표에서 우수한 모델이라고 결론 내리지 않았다.',
- '별도 T4 세션에서는 OSNet이 평가 모드에서 사용하지 않는 classifier만 제거하였다. 세 seed의 출력과 정확도는 그대로였고 네 쌍의 반복 모두에서 peak allocated GPU memory가 6.67 MiB, reserved memory가 16 MiB 줄었다. 실행 시간은 실질적으로 같았고 CPU RAM은 조금 증가하였다. 본 결과의 핵심은 새 검출기를 제안하는 것이 아니라, 추적 모듈을 구현·학습하고 정확도, 실패 사례 및 자원 비용을 같은 조건에서 확인한 데 있다.'
-)
 
-REFERENCES=[
- ('[1] Y. Zhang, P. Sun, Y. Jiang, D. Yu, F. Weng, Z. Yuan, P. Luo, W. Liu, and X. Wang, “ByteTrack: Multi-Object Tracking by Associating Every Detection Box,” European Conference on Computer Vision (ECCV), 2022.', 'https://arxiv.org/abs/2110.06864'),
- ('[2] A. Bewley, Z. Ge, L. Ott, F. Ramos, and B. Upcroft, “Simple Online and Realtime Tracking,” IEEE International Conference on Image Processing (ICIP), 2016.', 'https://arxiv.org/abs/1602.00763'),
- ('[3] N. Wojke, A. Bewley, and D. Paulus, “Simple Online and Realtime Tracking with a Deep Association Metric,” IEEE International Conference on Image Processing (ICIP), 2017.', 'https://arxiv.org/abs/1703.07402'),
- ('[4] Ultralytics, “YOLOv8 Documentation” and ultralytics software. 본 실험의 설치 버전: 8.4.220. 접속일: 2026-12-24.', 'https://docs.ultralytics.com/models/yolov8/'),
- ('[5] K. Zhou, Y. Yang, A. Cavallaro, and T. Xiang, “Omni-Scale Feature Learning for Person Re-Identification,” IEEE/CVF International Conference on Computer Vision (ICCV), 2019.', 'https://openaccess.thecvf.com/content_ICCV_2019/html/Zhou_Omni-Scale_Feature_Learning_for_Person_Re-Identification_ICCV_2019_paper.html'),
- ('[6] FoundationVision, “ByteTrack” official source repository. 비교 소스 고정 commit: d1bf0191adff59bc8fcfeaa0b33d3d1642552a99. 접속일: 2026-12-24.', 'https://github.com/FoundationVision/ByteTrack'),
- ('[7] K. Zhou et al., “deep-person-reid” software repository. OSNet x0.25 및 MSMT17 사전학습 특징 추출기를 사용. 접속일: 2026-12-24.', 'https://github.com/KaiyangZhou/deep-person-reid'),
- ('[8] J. Luiten, A. Osep, P. Dendorfer, P. Torr, A. Geiger, L. Leal-Taixé, and B. Leibe, “HOTA: A Higher Order Metric for Evaluating Multi-Object Tracking,” International Journal of Computer Vision, vol. 129, pp. 548–578, 2021.', 'https://arxiv.org/abs/2009.07736'),
- ('[9] J. Luiten et al., “TrackEval” evaluation software repository. HOTA, CLEAR 및 Identity 평가 구현을 참조. 접속일: 2026-12-24.', 'https://github.com/JonathonLuiten/TrackEval'),
- ('[10] P. Dendorfer et al., “MOTChallenge: A Benchmark for Single-Camera Multiple Target Tracking,” International Journal of Computer Vision, 2021.', 'https://doi.org/10.1007/s11263-020-01393-0'),
+KOREAN_SUMMARY='이 프로젝트는 가려졌다가 다시 나타난 사람에게 이전 ID를 유지할 수 있는지 확인하는 데서 시작했다. ByteTrack의 낮은 점수 박스 실험을 거쳐, 사전학습 YOLOv8n과 OSNet에 자체 Kalman 필터, 단계별 매칭, 공유 특징 Motion MLP와 학습 기반 ID 재연결을 결합했다. 같은 YOLO 검출을 사용한 MOT17 개발 장면 04·05·11의 2,787프레임에서 대표 seed의 IDF1은 59.164→64.914, HOTA는 46.999→52.066으로 높아졌고 FN은 28,557→24,519로 줄었다. 반면 IDSW·FP·Frag와 실행 비용은 증가했다. 별도 T4 실험에서는 사용되지 않는 OSNet classifier만 제거해 출력과 정확도를 유지하면서 GPU 메모리를 줄였다. 이 보고서는 구성과 학습 방법뿐 아니라 잘못된 ID 재연결을 분석한 과정, 최종 결과의 한계와 실제 환경에서 확인할 다음 과제를 함께 정리한다.'
+
+ENGLISH_ABSTRACT='This project began with a question: can a tracker retain a person’s previous ID after occlusion? Starting from ByteTrack’s low-score association, I assembled a custom Kalman filter and staged tracker with pretrained YOLOv8n and OSNet, a shared-feature motion MLP, and learned ID re-linking. Using identical YOLO detections on 2,787 frames from previously used MOT17 development scenes 04, 05, and 11, primary-seed IDF1 increased from 59.164 to 64.914 and HOTA from 46.999 to 52.066; FN decreased from 28,557 to 24,519. ID switches, false positives, fragmentation, and runtime increased. A separate T4 experiment removed the unused OSNet classifier while preserving measured outputs and accuracy and reducing GPU memory. The report explains the implementation, training, difficulties in interpreting and correcting ID errors, and the remaining work before validation in a real environment.'
+
+ABSTRACT=(KOREAN_SUMMARY,)
+
+REFERENCES=[('[1] Y. Zhang, P. Sun, Y. Jiang, D. Yu, F. Weng, Z. Yuan, P. Luo, W. Liu, and X. Wang, “ByteTrack: Multi-Object Tracking '
+  'by Associating Every Detection Box,” European Conference on Computer Vision (ECCV), 2022.',
+  'https://arxiv.org/abs/2110.06864'),
+ ('[2] A. Bewley, Z. Ge, L. Ott, F. Ramos, and B. Upcroft, “Simple Online and Realtime Tracking,” IEEE International '
+  'Conference on Image Processing (ICIP), 2016.',
+  'https://arxiv.org/abs/1602.00763'),
+ ('[3] N. Wojke, A. Bewley, and D. Paulus, “Simple Online and Realtime Tracking with a Deep Association Metric,” IEEE '
+  'International Conference on Image Processing (ICIP), 2017.',
+  'https://arxiv.org/abs/1703.07402'),
+ ('[4] Ultralytics, “YOLOv8 Documentation” and ultralytics software. 본 실험의 설치 버전: 8.4.220. 접속일: 2026-12-24.',
+  'https://docs.ultralytics.com/models/yolov8/'),
+ ('[5] K. Zhou, Y. Yang, A. Cavallaro, and T. Xiang, “Omni-Scale Feature Learning for Person Re-Identification,” IEEE/CVF '
+  'International Conference on Computer Vision (ICCV), 2019.',
+  'https://openaccess.thecvf.com/content_ICCV_2019/html/Zhou_Omni-Scale_Feature_Learning_for_Person_Re-Identification_ICCV_2019_paper.html'),
+ ('[6] FoundationVision, “ByteTrack” official source repository. 비교 소스 고정 commit: d1bf0191adff59bc8fcfeaa0b33d3d1642552a99. '
+  '접속일: 2026-12-24.',
+  'https://github.com/FoundationVision/ByteTrack'),
+ ('[7] K. Zhou et al., “deep-person-reid” software repository. OSNet x0.25 및 MSMT17 사전학습 특징 추출기를 사용. 접속일: 2026-12-24.',
+  'https://github.com/KaiyangZhou/deep-person-reid'),
+ ('[8] J. Luiten, A. Osep, P. Dendorfer, P. Torr, A. Geiger, L. Leal-Taixé, and B. Leibe, “HOTA: A Higher Order Metric for '
+  'Evaluating Multi-Object Tracking,” International Journal of Computer Vision, vol. 129, pp. 548–578, 2021.',
+  'https://arxiv.org/abs/2009.07736'),
+ ('[9] J. Luiten et al., “TrackEval” evaluation software repository. HOTA, CLEAR 및 Identity 평가 구현을 참조. 접속일: 2026-12-24.',
+  'https://github.com/JonathonLuiten/TrackEval'),
+ ('[10] P. Dendorfer et al., “MOTChallenge: A Benchmark for Single-Camera Multiple Target Tracking,” International Journal '
+  'of Computer Vision, 2021.',
+  'https://doi.org/10.1007/s11263-020-01393-0'),
  ('[11] MOTChallenge, “MOT17 Dataset.” 접속일: 2026-12-24.', 'https://motchallenge.net/data/MOT17/'),
- ('[12] PyTorch Contributors, “Numerical Accuracy” and “CUDA Semantics,” PyTorch Documentation. 접속일: 2026-12-24.', 'https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html'),
- ('[13] Yamin Myat Aung, “ByteTrack Association Study,” 프로젝트 소스 저장소. 본 보고서의 최종 코드 및 실험 자료는 final_2026 추가 패키지로 구성. 2026.', GITHUB),
-]
+ ('[12] PyTorch Contributors, “Numerical Accuracy” and “CUDA Semantics,” PyTorch Documentation. 접속일: 2026-12-24.',
+  'https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html')]
 
-def p(s):return ('p',s)
-def h(s):return ('sub',s)
-def eq(s):return ('eq',s)
-def tab(caption,heads,rows):return ('table',dict(caption=caption,headers=heads,rows=rows))
-def fig(name,caption):return ('fig',dict(name=name,caption=caption))
-
-SECTIONS=[
-('1. 연구 배경과 목표',[
- p('다중 객체 추적은 프레임마다 사람을 검출하는 일과, 서로 다른 프레임의 검출이 같은 사람인지 연결하는 일을 함께 수행한다. ByteTrack은 높은 점수의 검출을 먼저 연결하고, 남은 트랙에 낮은 점수의 검출을 다시 활용하는 방식으로 이 문제에 접근한다[1]. 본 프로젝트는 이 원리를 이해하고 직접 구성한 추적기의 각 모듈이 실제 출력에 어떤 영향을 주는지 확인하는 것을 출발점으로 삼았다.'),
- p('수업 피드백에서는 기존 코드를 실행하는 데 그치지 않고 모듈을 구현하여 검증할 것, 낮은 점수 박스의 이득과 오탐지 증가를 함께 살필 것, 그리고 위치 예측과 사람의 정체성 연결을 구분할 것을 요구하였다. 이후에는 YOLO의 내부 특징과 역전파 학습을 추적에 활용하고, 최종적으로 GT 위치 오차 및 시간·공간 비용을 공식 추적기와 비교하는 방향으로 진행하였다.'),
- p('이를 세 가지 질문으로 정리하였다. 첫째, 관측이 끊긴 사람에게 motion과 appearance를 함께 쓰면 ID 연결이 좋아지는가? 둘째, 학습된 점수가 높아져도 잘못된 이전 ID를 가져가는 문제를 어떻게 확인할 수 있는가? 셋째, 정확도를 유지하는 구현 최적화로 자원 비용을 줄일 수 있는가?'),
- tab('표 1. 프로젝트에서 구성한 부분과 기존 연구를 사용한 부분',['구분','사용·구현 내용'],[
-  ['사전학습 모듈 사용','YOLOv8n 검출기[4], OSNet 외형 특징 추출기[5,7]'],
-  ['직접 구성한 추적 모듈','NumPy Kalman filter, IoU, Hungarian 기반 할당, 단계별 matching, confirm/lost/삭제 규칙'],
-  ['역전파 학습 모듈','공유 P3 Motion MLP, motion–appearance score 보정, candidate/no-match, continuity/source/person head'],
-  ['고정 추론 규칙','V138 no-match 보존 guard, alias 충돌 방지, 후보 eligibility와 생명주기'],
-  ['검증·분석','공식 ByteTrack 동일 검출 비교[6], native TrackEval[9], GT 위치 오차, T4 자원 측정, 실패 개입 실험']]),
- p('새 검출기 또는 새로운 ReID backbone을 처음부터 제안한 것은 아니다. 또한 Combined V138은 프로젝트 내부 버전명이며, 문헌에 발표된 별도 알고리즘의 이름이 아니다. 본인의 구현 범위와 기존 연구의 기여를 구분하여 설명한다[13].')]),
-('2. 관련 연구와 비교 기준',[
- p('SORT는 Kalman filter와 Hungarian 할당을 결합한 간단한 tracking-by-detection 구조를 제시한다[2]. Deep SORT는 여기에 학습된 appearance 정보를 더해 연결을 보조한다[3]. 본 프로젝트의 모듈형 구성은 이러한 역할 분리를 참고하지만, 자체 Kalman 상태와 출력 규칙을 사용하므로 SORT 또는 Deep SORT 전체를 그대로 재현한 모델이라고 부르지 않는다.'),
- p('ByteTrack의 중심 아이디어는 높은 점수의 검출과 연결되지 않은 트랙에 낮은 점수의 검출을 추가로 사용하는 것이다[1]. 공식 비교에는 공개된 ByteTrack 추적 소스를 특정 commit으로 고정하였다[6]. 그러나 검출기는 원 논문의 YOLOX 조건 대신 본 프로젝트의 동일한 YOLO 검출을 공유하였다. 따라서 아래 결과는 공식 추적기의 통제 비교이며 원 논문 benchmark 수치의 재현은 아니다.'),
- p('YOLOv8n은 Ultralytics에서 제공하는 검출 모델을 사용하였다[4]. OSNet은 사람의 외형을 구분하기 위한 다중 스케일 특징 표현을 학습하는 ReID 모델이다[5]. 본 프로젝트에서는 공개 MSMT17 사전학습 OSNet x0.25를 동결하여 512차원 특징을 얻었다[7]. 현재 사람 사진 자체를 장기 저장하는 별도 시스템이 아니라, 트랙별 특징 벡터와 제한된 관측 이력을 유지하는 방식이다.'),
- p('HOTA는 검출과 연관 품질을 함께 살피는 평가 지표이며, 단순 ID switch 개수와 다른 측면을 반영한다[8]. 본 프로젝트는 TrackEval의 HOTA, CLEAR 및 Identity 구현을 사용하여 전체 시퀀스 단위로 평가하고[9], FN·FP·IDSW·Frag·IDF1을 함께 제시한다. 프레임 조각의 IDF1/HOTA를 단순 평균하여 전체 수치로 사용하지 않았다.'),
- p('데이터는 MOTChallenge의 MOT17 장면을 사용하였다[10,11]. 파일명의 FRCNN 접미사는 원 데이터 장면의 식별명이며, 본 실험에서 FRCNN 검출기를 실행했다는 뜻은 아니다. 최종 수치의 검출 입력은 공유된 YOLO 결과이다.')]),
-('3. 전체 구조와 정보 흐름',[
- fig('architecture.png','그림 1. Combined V138의 추론 경로. 실선은 추론 데이터 흐름이며 GT는 추론 입력에 포함되지 않는다. 그림은 본 프로젝트의 구현을 바탕으로 직접 구성하였다.'),
- p('현재 프레임은 YOLO를 통과하여 박스와 신뢰도 점수, stride-8 P3 특징을 만든다. 각 사람 crop은 동결된 OSNet을 통과하여 외형 벡터가 된다. 기존 트랙의 Kalman 예측과 외형 메모리를 이용해 단계별 후보를 연결하고, 새 트랙이 확인되는 시점에는 이전 ID와 재연결할 후보를 별도로 구성한다.'),
- p('동작을 두 층으로 나누었다. 기본 tracking 층은 위치 예측, 점수별 matching, 확인과 소실 처리를 담당한다. 후단 re-linking 층은 확인된 새 트랙의 출력 ID를 과거 ID와 연결할지 판단한다. 후단은 박스 위치나 검출 점수를 새로 생성하지 않으며, alias를 통해 출력 ID를 매핑한다.'),
- p('검출기와 Motion MLP는 과거 학습 단계에서 함께 업데이트되었지만, 최종 비교에서는 모든 신경망을 eval 모드로 고정하였다. 추론 때 가중치가 변하지 않는다는 의미의 frozen과, 학습 때 한 번도 역전파하지 않았다는 의미는 구분해야 한다. 후자는 본 모델에 해당하지 않는다.')]),
-('4. 기본 추적 모듈의 구현',[
- h('4.1. Kalman 예측과 보정'),
- p('자체 filter의 상태는 중심, 크기, 속도를 포함하는 x=[cx,cy,w,h,vx,vy,vw,vh]이고 관측은 z=[cx,cy,w,h]이다. 다음 프레임에서 중심과 크기가 일정 속도로 변한다고 가정한다. 공식 ByteTrack의 xyah 상태와 다르므로 두 filter의 출력이 비트 단위로 같아야 한다고 가정하지 않았다.'),
- eq('x⁻ = F x,    P⁻ = F P Fᵀ + Q'),
- eq('S = H P⁻ Hᵀ + R,    K = P⁻ Hᵀ S⁻¹,    x = x⁻ + K(z − Hx⁻)'),
- p('코드에서는 역행렬을 직접 만들지 않고 선형방정식을 풀어 K를 구한다. 공분산은 Joseph 형태로 업데이트하고 대칭화한다. Q와 R은 현재 높이에 비례하여 정해지며, 관측이 없는 동안에는 predict만 수행한다. 즉, detection을 버렸다고 사람의 관측값을 임의로 생성하지 않는다. 대응 코드는 kalman.py의 predict와 update이다.'),
- h('4.2. 후보 matching과 트랙 생명주기'),
- eq('IoU(A,B) = area(A∩B) / area(A∪B)'),
- p('검출 신뢰도 0.60 이상은 high, 0.10 이상 0.60 미만은 low로 나눈다. 기본 high 후보의 IoU 기준은 0.30, low/recovery는 0.50이다. 이 값은 자체 tracker84.py 설정이며, 공식 ByteTrack의 cost 기준과 동일한 숫자 의미로 비교해서는 안 된다.'),
- tab('표 2. 최종 자체 추적기의 처리 순서',['순서','규칙'],[
- ['High matching','확인된 기존 트랙과 high 검출을 먼저 연결한다.'],
- ['Low matching','직전 프레임에서 관측된 미연결 confirmed 트랙에 low 검출을 연결한다.'],
- ['Short-gap recovery','이전 관측 이후 missing frame이 1–4인 retained confirmed 트랙에 남은 low 박스를 연결한다.'],
- ['Tentative confirmation','남은 high 박스로 이전 프레임 tentative 트랙을 확인한다. 실패한 tentative 트랙은 유지하지 않는다.'],
- ['Birth / lost / expiry','남은 high 박스로 새 트랙을 만든다. 첫 프레임은 바로 출력하고, 이후 새 트랙은 확인을 기다린다. confirmed 미연결 트랙은 lost로 두며 FPS에 따른 보존 한도를 적용한다.']]),
- p('Low 박스만으로 새 트랙을 만들지 않는다. 출력된 자체 박스는 관측 검출 박스인 반면 공식 ByteTrack은 Kalman 보정 박스를 출력한다. 확인, matching pool, 회복과 출력 geometry가 다르기 때문에 동일 검출을 입력해도 TP·FN·FP가 달라질 수 있다. 이번 전체 비교만으로 각 차이의 기여도를 모두 분리하지는 못했다.')]),
-('5. YOLO 공유 특징과 Motion MLP 학습',[
- fig('motion_training.png','그림 2. V82 공유 특징 motion head와 학습 신호. 점선 역방향 화살표는 학습 때만 사용된다. NMS, Hungarian, Kalman 및 최종 tracking metric을 통과하는 end-to-end 미분은 하지 않는다.'),
- p('이전 박스의 중심을 기준으로 폭·높이를 두 배로 확장한 영역을 만들고, 이전 및 현재 P3에서 각각 3×3 위치를 bilinear sampling한다. 각 영역의 평균은 64차원이며 정규화한 old, new, new−old를 합치면 192차원이다. 이전 중심·크기와 시간 간격 5차원을 더하여 197차원 입력을 만든다. 이 연산은 explicit grid_sample이며 torchvision ROIAlign과 동일하다고 주장하지 않는다.'),
- eq('u = [normalize(old), normalize(new), normalize(new)−normalize(old), cx,cy,w,h,Δt]'),
- eq('d = 2 tanh(MLP₁₉₇→₆₄→₃₂→₂(u)),    L = Ldet + SmoothL1(d, dGT)'),
- p('숨은 층에는 ReLU를 사용하며 displacement는 이전 박스 폭·높이 단위이다. 여기서 dGT는 loss를 계산하기 위한 정답이며 forward 입력으로 현재 GT 박스를 주지 않는다. 학습에는 GT 이전 박스를 사용하지만 실제 추론에는 과거 트랙 박스를 사용하므로 teacher-forcing과 추론 입력 차이는 한계로 남는다.'),
- p('V82에서는 동일 초기 상태에서 frozen-motion과 joint-motion을 각각 2 epoch, 96 update 학습하였다. AdamW의 motion learning rate는 0.001, 선택 YOLO 층은 0.00001, weight decay는 0.0001이다. joint arm의 YOLO layer index는 9,15,18,21,22이며 BatchNorm 통계와 DFL 적분 가중치는 고정하였다. 최종 epoch2를 미리 정해 사용하였다.'),
- p('저장된 gradient audit에서 motion-only loss는 YOLO 층 9와 15까지 역전파되었고, 이 probe에서 18·21·22는 0이었다. detection+motion 전체 loss에서는 선택 층 모두에서 gradient를 확인했으며 YOLO state tensor 90개가 바뀌었다. 따라서 “모든 YOLO 층이 motion loss로 학습되었다”라고 쓰지 않았다. frozen arm에서는 YOLO 변경이 0개였다.'),
- eq('cused = 0.75 cKalman + 0.25 cvisual'),
- p('최종 추론의 보정은 retained lost 트랙 중 missing gap 1–4에 한정한다. 수정하는 값은 matching에 쓸 예측 중심이며, Kalman state와 covariance 자체, 크기 및 출력 박스를 직접 덮어쓰지 않는다. 현재 이미지의 P3를 보기 때문에 이 예측은 미래 영상을 보지 않는 blind forecasting과 다르다.')]),
-('6. 외형 메모리와 학습 기반 ID 재연결',[
- h('6.1. 기본 matching의 motion-appearance score 보정'),
- p('기본 matching 단계에는 pair 18차원과 query 9차원을 받는 기존 ranker 위에 motion, appearance, gate 및 query 보정 head를 더한 residual score를 사용한다. motion은 11→16→1, appearance는 6→16→1, gate는 context 8→8→1, query 보정은 9→16→1이며 숨은 층은 ReLU이다. gate의 sigmoid 출력 α는 후보의 문맥에 따라 motion과 appearance residual을 결합한다. 최종 checkpoint의 adaptive 설정은 True이며 seed20261201 checkpoint를 공통으로 동결하여 사용하였다.'),
- eq('sassoc = sbase + α m(pmotion) + (1−α) a(pappearance) − r(q),    α = σ(g(pcontext))'),
- p('이 식은 앞 절의 0.75 Kalman + 0.25 visual 위치 보정과 다른 역할이다. 앞 절은 matching 전에 예측 중심을 바꾸고, 여기서는 이미 gate 안에 들어온 후보의 연결 점수를 바꾼다. 최종 tracker의 gate_mode는 baseline이므로 Mahalanobis 또는 새로운 gate 확대를 최종 모델에 포함한 것으로 설명하지 않았다.'),
- h('6.2. 외형 메모리와 candidate/no-match 입력'),
- p('OSNet의 512차원 벡터를 L2 정규화하고 트랙별 EMA와 최근 high 관측을 저장한다[5,7]. EMA는 이전 값 0.9와 새 값 0.1을 합친 후 다시 정규화한다. 최적화된 구현에서는 필요한 최근 high 관측 2개, source context 이력 12개 등을 제한하여 유지한다. alias 기록 등 모든 상태가 상수 공간이라는 뜻은 아니다.'),
- p('재연결 후보에는 같은 사람으로 보이는 정도, 위치 겹침, 예측과 검출 중심의 상대 거리, 크기 비율, gap, 점수, 이전 ID 사용 여부 및 메모리 준비 상태 등을 넣는다. 후보 pair는 26차원, query 요약은 12차원이다. candidate head는 26→16(ReLU)→1, no-match head는 12→8(ReLU)→1이며 출력은 확률이 아니라 logit이다.'),
- eq('Aij = candidate_logit(i,j) − no_match_logit(i) − bias'),
- p('bias는 seed 20261201/2/3에 대해 각각 1/0/2로 이미 고정되어 있다. 점수가 양수라도 occupied source, 시간 중복, 이미 사용된 alias 등의 eligibility를 만족해야 한다. 여러 query가 같은 이전 ID를 요구하면 개별 argmax를 무조건 적용하지 않고, no-match를 허용하는 전역 할당으로 충돌을 처리한다.'),
- h('6.3. 정체성과 이전 ID 연속성의 분리'),
- p('같은 사람으로 보인다는 사실과 그 사람에게 그 이전 ID를 주어도 된다는 판단은 다르다. 이를 분리하기 위해 pair 26, query 12, source history 18, rivalry 8을 합친 64차원 context를 만들었다. source는 18→16→8, continuity risk는 context64+source8의 72→24→1, person head는 64→16→1 구조이다. continuity/source 부분은 2,226개, 추가 person head는 1,057개 파라미터이다.'),
- eq('sprior = sbase − 4σ(zcontinuity),    sfused = sbase − 4σ(zcontinuity − tanh(zperson))'),
- p('V138은 A0=sprior−no_match−bias≤0인 경우 sguard=min(sfused,sprior)를 적용하고, 그 외에는 sfused를 사용한다. 즉, 기존에 거절한 연결을 person 보정만으로 새로 허용하지 못하게 한다. 이 guard는 학습된 점수를 사용하는 고정 규칙이며 별도로 역전파한 head가 아니다. 기존에 양수였던 잘못된 후보까지 모두 차단하는 보장은 없다.')]),
-('7. 학습 조건과 모듈 검증',[
- tab('표 3. 최종 구성으로 이어진 학습 단계와 검증 범위',['단계','학습 내용','설정·주의점'],[
- ['Shared motion V82','YOLO 선택 층과 Motion MLP','2 epoch, AdamW, motion lr0.001 / YOLO lr0.00001, loss=Ldet+Lmotion'],
- ['Re-linking V95 계열','Candidate / no-match','Query CE + 0.25 pair BCE, hard-negative 가중, unknown label은 supervision에서 제외'],
- ['Continuity/source V129','위험도와 rivalry / prior 보존','30 epoch budget, AdamW lr0.001, weight decay0.0001, clip5; 개발 fold loss로 checkpoint 선택'],
- ['Person V137 frozen-person','Continuity를 고정하고 person만 학습','고정 60 update, AdamW lr0.001, weight decay0.0001, clip5; 새로운 validation 선택 없음'],
- ['Guard V138','학습 점수에 no-match 보존 규칙 적용','추가 학습과 새 threshold 탐색 없음'],
- ['최종 Kaggle 및 classifier 제거','동결된 모델의 비교·최적화','새 학습 없음; 정확한 출력 일치와 네 paired repeat']]),
- p('Re-linking의 no-match를 query 분류의 한 선택지로 학습하였다. 여러 positive 후보가 있으면 그 후보의 확률 질량을 합쳐 query loss를 계산한다. pair BCE는 알려진 label만 사용하며 hard negative에 가중치를 준다. 이 설계는 모든 후보가 반드시 같은 사람 중 하나라는 가정을 피한다. 원본 V95 loss는 model95.py에 남겨 두었다.'),
- eq('Lrelink = Lquery + 0.25 Lpair'),
- p('Continuity 학습은 candidate BCE, source BCE, query loss, rivalry ranking 및 verified prior 보존 항을 사용하였다. train129.py의 기본식은 L=BCE+0.5Lsource+0.5Lquery+0.5Lrank+0.02Lpositive+0.5Lkeep이다. 최종 person 단계는 continuity와 base/no-match를 고정하고 자연 예제와 identity probe의 BCE를 평균하여 학습하였다. 따라서 score 변경이 곧 매칭 성능 개선이라는 가정을 두지 않았다.'),
- p('후단 head 학습은 장면별 held-video fold를 구성하여 해당 전체 영상의 fitting 예제를 제외하였다. 다만 검출기·motion checkpoint와 여러 이전 규칙은 개발 장면을 이미 이용했고, 같은 개발 장면을 반복 분석하였다. 특정 head의 fold 분리만으로 전체 시스템이 독립 test를 거쳤다고 말할 수는 없다.'),
- p('또한 세 최종 seed는 공통 detector/motion checkpoint 위의 후단 head 변형이다. detector 전체를 세 번 독립 학습한 실험이 아니다. DanceTrack 0016과 0020을 새 tuning 입력으로 사용하지 않았으며, 본 보고서는 그 장면의 성능을 독립 검증 결과로 추가하지 않는다.'),
- p('검증에서는 알려진 입력의 IoU, assignment와 Kalman 계산, 저신뢰도 birth 금지, 확인·만료 규칙 및 reference 출력 대조를 사용하였다. 최종 동등성 검사에서는 검출 배열·순서, raw/normalized embedding, 출력 파일 hash와 native metric을 확인하였다. 생성형 AI가 코드 구성과 문서 작성을 도왔으며, 구현 범위를 “모든 알고리즘을 독립적으로 창안하였다”라고 표현하지 않는다.')]),
-('8. 최종 평가 설계',[
- tab('표 4. 최종 정확도 비교의 데이터와 조건',['항목','조건'],[
- ['개발 장면','MOT17-04-FRCNN 1,050프레임(30fps), 05 837프레임(14fps), 11 900프레임(30fps)'],
- ['전체 수','2,787프레임, 전처리된 eligible GT 관측 63,910개'],
- ['검출 / 외형','공유 frozen YOLO, 640 letterbox, NMS conf0.1 / IoU0.7 / person / max1000; OSNet FP32, batch64 및 원래 tail'],
- ['공식 추적기','고정 공개 commit, track_thresh0.6, track_buffer30, match_thresh0.9, mot20=False, 원 FPS-scaled buffer'],
- ['학습·튜닝','최종 비교 중 없음. 기존 개발 장면이므로 independent test로 명명하지 않음'],
- ['Seed','20261201/2/3 전체 보고; 대표 seed20261203을 사전 지정'],
- ['자원 반복','동일 한 T4에서 A→B / B→A / B→A / A→B, 독립 프로세스 8개']]),
- p('정확도 비교는 공식 추적기와 Combined V138이 독립적으로 계산한 매 프레임 YOLO 배열의 박스, 점수 및 순서가 완전히 같은지 검사하였다. 성능 측정에서도 매번 YOLO를 새로 계산하였으며 canonical cache는 일치 확인에만 사용하였다. 검출 cache를 읽고 detector 비용을 생략한 결과를 fresh pipeline 시간으로 제시하지 않았다.'),
- eq('IDF1 = 2 IDTP / (2 IDTP + IDFP + IDFN)'),
- p('IDF1은 identity 전체 연결을, IDSW는 native CLEAR가 기록한 ID 변경을 본다. HOTA는 여러 IoU threshold에 걸친 검출·연관 품질을 결합하므로 한 지표가 좋아졌다고 다른 모든 지표가 좋아질 필요는 없다[8,9]. FP와 FN, 추적이 끊긴 횟수인 Frag도 함께 읽었다.'),
- p('GT 위치 오차는 출력 중심의 L2 거리와 예측 prior의 L2 거리를 구분하였다. prior는 source frame의 출력이 GT와 연결되고 target에서도 같은 GT가 eligible일 때 평가하며, 현재 target detection이나 성공한 match를 필수 조건으로 두지 않았다. 공통 GT/frame에 더해 source frame까지 같은 stricter subset을 따로 제시하였다. 중복 prior는 target 오차가 가장 작은 것을 고르지 않고 source gap, raw ID 순으로 정하였다.')]),
-('9. 공식 ByteTrack과의 정확도 비교',[
- tab('표 5. 동일 YOLO 검출 조건의 합산 정확도. 대표 seed20261203, 본 프로젝트 실측',['지표','공식 ByteTrack','Combined V138','변화'],[
- ['FN ↓','28,557','24,519','−4,038 (−14.14%)'],['FP ↓','2,579','4,299','+1,720'],['IDSW ↓','127','132','+5'],['Frag ↓','299','496','+197'],['IDF1 ↑','59.164','64.914','+5.750점'],['HOTA ↑','46.999','52.066','+5.067점']]),
- fig('accuracy.png','그림 3. 대표 seed의 IDF1/HOTA 비교. 공식 추적기에 비해 높지만, 표 5의 FP·IDSW·Frag 증가도 함께 해석해야 한다.'),
- tab('표 6. Combined의 세 seed와 장면별 차이',['구분','IDF1','HOTA','IDSW'],[
- ['Seed20261201','65.877','52.631','128'],['Seed20261202','65.493','52.408','131'],['Seed20261203 (primary)','64.914','52.066','132'],['공식 ByteTrack','59.164','46.999','127']]),
- h('9.1. 추적 품질 개선의 실제 의미'),
- p('본 보고서에서 추적 품질 개선은 같은 YOLO 검출을 입력했을 때 더 많은 정답 사람 관측을 출력에 유지하고, 전체 시퀀스의 ID 정합성과 검출·연관 종합 점수가 높아졌다는 뜻이다. 동일한 GT 관측 63,910개에서 출력 TP는 35,353개에서 39,391개로 늘어 4,038개의 사람-프레임 관측을 더 평가상 일치시켰다. 이는 4,038명의 서로 다른 사람을 추가 발견했다는 뜻이 아니다. 동일한 사람이 여러 프레임에 나타난 관측도 각각 센다. 검출 입력이 같으므로 이 FN 감소를 YOLO 자체의 검출 성능 향상으로 해석하지 않는다.'),
- p('IDF1 상승은 전체 시퀀스에서 예측 ID와 정답 인물의 대응을 평가한 점수가 높아졌다는 뜻이며, HOTA 상승은 검출·연관을 함께 평가한 종합 점수가 높아졌다는 뜻이다[8,9]. 반면 IDSW는 개별 ID 변경을 세므로 127개에서 132개로 늘 수 있다. 따라서 개선 범위는 더 높은 관측 coverage와 전체 IDF1/HOTA이며, 모든 사람이 더 오래 끊김 없이 유지되거나 ID 변경이 줄었다는 의미는 아니다. 특히 Frag도 증가하였다. 이 결과는 전체 시스템 비교이므로 Motion MLP 또는 re-linking 하나만의 효과로 단정하지 않는다.'),
- p('세 seed 모두 IDF1/HOTA가 높았지만 IDSW는 공식 127보다 많았다. Combined IDF1의 평균±표본 표준편차는 65.428±0.485, HOTA는 52.369±0.285이다. 이는 후단 seed의 기술 통계이며 세 번의 독립 전체 pipeline 학습에 대한 신뢰구간은 아니다.'),
- p('대표 seed의 장면별 IDSW는 04에서 65→74, 05에서 46→41, 11에서 16→17이었다. 합산 +5는 +9−5+1의 결과이다. FN과 IDF1/HOTA는 세 장면 모두 개선되었지만 FP와 Frag도 세 장면 모두 증가하였다. 특히 “가림 뒤 ID switch를 모든 장면에서 줄였다”라는 결론은 이 표가 지지하지 않는다.')]),
-('10. GT 위치 오차와 해석 범위',[
- tab('표 7. 공통 GT/frame 및 공통 source 조건에서의 중심 오차, 대표 seed',['비교 subset','표본 수','공식 평균 L2','Combined 평균 L2'],[
- ['출력 공통 target','34,460','9.748 px','9.706 px'],['Prior 공통 target','35,552','11.182 px','10.883 px'],['Prior 공통 target + source','34,967','10.900 px','10.740 px']]),
- p('Strict common-source prior의 RMSE는 17.026→16.762 px, 이미지 대각선 대비 평균 오차는 0.6243%→0.6137%였다. 평균 pixel 오차 감소는 약 1.47%로 크지 않다. 현재 이미지 특징을 이용하는 시스템 간 비교이므로, 이 수치만으로 순수 Kalman 예측보다 MLP 자체가 인과적으로 우수하다고 단정하지 않는다.'),
- p('공통 source prior의 34,967개 중 34,397개는 직전 관측에 대한 자체 Kalman 예측이다. 현재 visual motion이 활성인 2–4 observation-gap subset은 181개이며 평균 오차가 20.697→18.569 px였다. 5–15 bin 안의 visual-motion subset 40개에서는 25.333→20.918 px였다. 수가 적고 서로 다른 tracking state가 선택된 조건부 비교이므로 일반적인 가림 회복 성능으로 확대하지 않았다.'),
- p('Coverage도 함께 보았다. 공식 출력 TP는 35,353/63,910(55.317%), Combined는 39,391/63,910(61.635%)이다. 각자 성공한 target 전체만 따로 보면 출력 평균 오차는 오히려 10.005→10.165 px가 된다. 서로 다른 표본 집합이므로 공통 target 결과와 모순이 아니다. 따라서 오차 수치만 낮추기 위해 어려운 사람을 출력하지 않는 방식은 평가 개선으로 보지 않았다.'),
- p('관측 gap은 마지막 검출 이후의 frame 간격이며 실제 occlusion 지속 시간과 항상 같지 않다. detector 미검출, 화면 밖 이동, eligibility 또는 matching 실패가 섞일 수 있다. 본 보고서는 이를 “관측 간격”으로 표기하고, 긴 가림에 대한 확정적인 인과 설명과 구분하였다.')]),
-('11. 시간 및 공간 비용 비교',[
- tab('표 8. 공식 추적기 비교 세션의 자원 비용. 네 반복의 평균',['항목','공식 ByteTrack','Combined V138'],[
- ['Full pipeline','29.540 ms/frame','122.641 ms/frame'],['Effective FPS','33.85','8.15'],['Peak allocated GPU','35.691 MiB','288.556 MiB'],['Peak reserved GPU','58.000 MiB','354.000 MiB'],['Sampled max CPU RSS','1,425.331 MiB','1,740.983 MiB']]),
- fig('costs.png','그림 4. 같은 T4 세션에서 측정한 전체 pipeline 및 GPU/CPU 메모리. 각 비용이 커진 사실을 정확도 개선과 별도로 보고한다.'),
- p('Combined는 네 쌍 모두에서 느렸고, 평균 pipeline latency 비율은 약 4.15배였다. OSNet appearance 단계가 약 71.05 ms/frame으로 전체의 57.9%를 차지하였다. tracker update만의 시간은 23.40 ms이며 appearance 추출을 제외하므로 이것만을 전체 tracking 속도로 제시하지 않았다. 공식 arm에는 불필요한 V138 motion/ranker/OSNet을 GPU에 올리지 않았다.'),
- p('동일한 per-frame CUDA synchronization을 사용하고 image I/O, 전처리, 전송, fresh YOLO/NMS 및 필요한 모든 모듈과 worker 대기를 시간에 포함하였다. 모델 로딩, warmup, 출력·hash 기록, GT 평가와 메모리 관찰은 frame timer 밖에 두었다. 각 장면 첫 10프레임만 latency summary에서 제외했으며 정확도와 GPU peak에는 포함하였다.'),
- p('GPU allocated와 reserved는 전체 device/context VRAM 사용량과 다르다. RAM은 sampled RSS와 process-lifetime highwater를 구분하였다. state 메모리에는 모델·cache·export log를 제외하고, 고정 길이 history뿐 아니라 남아 있는 alias/map도 포함하였다. 따라서 “메모리 사용량”이라고 하나의 숫자로 모두 합쳐 비교하지 않았다.'),
- p('이론적으로 고정 차원 Kalman 연산은 트랙 수 T에 대하여 O(T), 후보 행렬 계산은 후보 수 T×D에 비례한다. 정사각 dense Hungarian 문제의 보수적인 비용은 n=max(T,D)에 대하여 O(n³)로 설명할 수 있지만, 실제 다단계 pool·gate·구현에 따라 달라진다. Combined는 여기에 검출 crop 수에 따른 OSNet과 learned scoring 및 메모리 조회를 추가한다. 네 번의 실측 시간만으로 asymptotic complexity가 더 낮다고 주장하지 않았다.')]),
-('12. 출력 보존 classifier 제거 실험',[
- p('OSNet eval forward는 512차원 embedding을 반환한 뒤 종료하므로 classification layer가 실행되지 않는다[7]. 코드와 checkpoint를 확인한 결과 classifier는 4,101×512 weight와 4,101 bias, 총 8,415,252 byte(8.025410 MiB)의 FP32 파라미터를 가지고 있었다. strict CPU checkpoint load 이후 그 module만 Identity로 바꾸고 GPU로 옮겼다. 새 학습, CPU offload 또는 batch/precision 변경은 하지 않았다.'),
- tab('표 9. 별도 동일-T4 세션에서 Combined와 classifier 제거만 비교',['항목','원래 Combined','Classifier 제거','변화'],[
- ['Full pipeline','123.274 ms','123.141 ms','−0.108%'],['Peak allocated GPU','275.446 MiB','268.779 MiB','−6.667 MiB'],['Peak reserved GPU','354.000 MiB','338.000 MiB','−16.000 MiB'],['Sampled max CPU RSS','1,742.700 MiB','1,761.787 MiB','+19.087 MiB']]),
- fig('classifier.png','그림 5. Classifier 제거 ablation의 같은 세션 결과. 두 GPU 지표는 서로 중복되는 측정이므로 절감량을 더하지 않는다.'),
- p('2,787프레임과 세 seed, 총 8,361 frame/seed 쌍에서 batch 입력·순서, raw embedding, 정규화 vector, 최종 출력과 확인한 Kalman/alias state가 일치했다. classifier 호출은 0회였고 active weight hash도 같았다. 네 성능 쌍 모두에서 GPU allocated는 6.667 MiB, reserved는 16 MiB 줄었다.'),
- p('반면 pipeline 시간은 두 쌍에서 빨라지고 두 쌍에서 느려졌다. 변화율은 +0.568%, +0.228%, −0.316%, −0.906%이다. 평균 −0.108%만으로 유의한 speedup을 주장하지 않는다. CPU RSS는 네 쌍 모두에서 증가하여 평균 약 19.09 MiB 높았다. 이미 실행되지 않던 classifier를 삭제한 실험이므로 주된 계산량이 줄어든 것은 아니다.'),
- p('표 8과 표 9는 서로 다른 T4 세션이다. 표 9의 감소율은 그 세션의 baseline 275.446 MiB를 기준으로 계산해야 한다. 이전 표의 288.556 MiB 또는 공식 시간 29.540 ms와 직접 묶어 새로운 동일 세션 비율을 만들지 않았다. 부동소수점의 batch/연산 조건 변화는 수치 차이를 만들 수 있으므로[12], 정확한 동등성 확인 없이 FP16, 작은 batch 또는 다른 resize를 같은 최적화로 포함하지 않았다.')]),
-('13. 실패 사례와 교수 피드백에 대한 분석',[
- fig('failure.png','그림 6. Scene05 seed2 학습 prefix에서 확인한 source-ID 선점 사례. 개별 frame/ID를 차단한 실험은 원인 진단용이며 실제 배포 규칙에 넣지 않았다.'),
- p('V137 frozen-person의 Scene05 seed2 분석에서 frame283의 new64→old57 연결은 기존 advantage −0.064810이 person 보정 뒤 +0.036920으로 바뀌어 허용되었다. 이후 frame286에서는 old57이 이미 alias에 사용되어 new67의 후보가 되지 못했고, old61로 연결되면서 native GT26에 추가 ID switch가 생겼다. 후보의 외형 점수가 충분하지 않은 문제와, 후보가 이미 다른 출력에 예약된 문제를 구분할 필요가 있었다.'),
- p('진단에서 frame283의 연결만 건너뛰면 prefix 결과가 원래 reference로 돌아왔고, frame286에서 잘못 보이는 fallback 하나만 건너뛰는 것으로는 switch가 사라지지 않았다. frame283 pair의 보수적인 학습 label은 unknown이었으며, 사후 결과를 보고 강제로 wrong-person label로 바꾸지 않았다. V138 guard는 이 특정 frame/ID를 쓰는 대신, 기존 no-match 판단을 person 보정만으로 뒤집지 않는 일반 규칙으로 만들었다. 이 학습 prefix의 회귀를 막은 것이지 공식 ByteTrack보다 모든 ID switch를 줄였다는 증거는 아니다.'),
- p('학습을 더 오래 하거나 loss가 내려가면 반드시 추적 지표가 좋아지는 것도 아니었다. 일부 continuity refit/protection 실험은 fitting margin을 개선했지만 held development 출력이 같거나 필요한 재연결이 거절되었다. V138은 학습 모듈이 존재하는 모델이면서 동시에 고정된 제약을 포함하는 시스템이다. 이 둘의 역할을 분리하여 보고하였다.'),
- tab('표 10. 피드백 항목과 확인한 증거',['피드백','수행한 내용','남은 한계'],[
- ['모듈 직접 구현·역할 검증','자체 KF/IoU/할당/생명주기, 함수·reference 대조','AI 지원과 기존 알고리즘 활용을 구분'],
- ['역전파 신경망 활용','공유 P3 Motion MLP와 ID 관련 head, gradient audit','최종 metric까지 end-to-end 미분하지 않음'],
- ['위치와 GT 비교','공통 target/source prior, 오차와 coverage','현재 특징을 보는 보정, 독립 MLP 효과 아님'],
- ['공식 모델과 비용 비교','동일 검출, 단일 T4, 네 paired repeat','학습·pipeline 구조 차이를 모두 인과 분해하지 못함'],
- ['가림 뒤 ID 유지','잘못된 source 선점·no-match·eligibility 분석','일반화된 occlusion-duration 실험과 독립 검증은 부족']])]),
-('14. 결론과 한계',[
- p('본 프로젝트에서는 사전학습 검출기와 외형 모델 위에 추적의 핵심 모듈을 구성하고, 공유 특징 기반 motion과 ID 재연결을 학습하였다. 동일 YOLO 검출 조건의 개발 장면 비교에서 IDF1/HOTA와 FN은 개선되었지만, FP·IDSW·Frag 및 자원 비용이 증가하였다. 따라서 결과는 정확도와 비용 사이의 tradeoff로 결론 내리는 것이 적절하다.'),
- p('Classifier 제거는 테스트한 모든 출력과 정확도를 보존하는 GPU 메모리 최적화로 확인하였다. 이것을 새로운 학습 성능 향상이나 실시간 처리 달성이라고 부르지 않는다. 메모리 우선의 구현에는 이 변형을 사용할 수 있지만, CPU RAM 증가와 runtime이 거의 같다는 사실도 함께 적어야 한다.'),
- p('중요한 한계는 반복 사용한 개발 데이터, 공유 detector/motion checkpoint, 적은 일부 recovery subset, GT teacher-forcing과 추론 입력 차이, 그리고 서로 다른 tracker state 및 출력 geometry이다. 네 paired repeat는 자원 측정의 기술 통계이며 통계적 유의성이나 새로운 데이터의 일반화를 보장하지 않는다.'),
- p('다음 단계에서는 모델을 계속 고르는 대신 설정을 고정하고 사용하지 않은 labeled sequence에서 평가해야 한다. 속도를 개선하려면 여전히 가장 큰 appearance 단계의 CPU crop 준비와 GPU 추론을 제한된 buffer로 겹치는 방식을 별도 검증할 수 있다. 이 경우에도 같은 batch와 출력·메모리 안전성 검사를 통과한 결과만 채택해야 한다.'),
- p('이번 과제를 통해 위치가 가까운 후보를 고르는 것, 같은 사람처럼 보이는 후보를 구분하는 것, 올바른 이전 ID를 유지하는 것이 서로 다른 문제임을 확인하였다. 구현을 직접 설명할 수 있도록 각 입력·loss·규칙과 검증 결과를 소스에 연결해 정리한 점이 본 프로젝트의 주요 학습 성과이다.')]),
-('부록 A. 코드와 재현 자료',[
- p('프로젝트 저장소 URL은 표지와 참고문헌 [13]에 기재하였다. 최종 소스 추가 패키지는 final_2026 경로를 기준으로 정리하였다. portable_assets/code는 실제 최종 추론 모듈, experiments는 정확도/비용 비교 및 classifier 제거 검사, notebooks는 Kaggle 실행 진입점, verified_results는 검증된 표와 프로토콜이다. SOURCE_MAP.md에 식과 코드의 대응을 정리하였다.'),
- tab('표 A1. 보고서 설명과 파일의 대응',['설명','주요 파일'],[
- ['KF / IoU / 할당','portable_assets/code/kalman.py, assignment.py'],
- ['단계별 matching / lifecycle','portable_assets/code/tracker84.py, size_tracker.py'],
- ['공유 P3 motion / 학습','model82.py, shared_model.py; historical_workspace/.../shared_feature_joint_v82/train82.py'],
- ['Candidate / no-match / alias','model95.py, features95.py, decoder96.py'],
- ['Continuity / person / guard','model129.py, model135.py, model137.py, run_colab.py'],
- ['Classifier 제거 / 동등성','experiments/kaggle_osnet_classifier_v159/classifier_variant.py, classifier_proof.py'],
- ['실행 절차','notebooks/V138_vs_Official_ByteTrack_Kaggle_T4.ipynb 및 V138_OSNet_NoClassifier_Kaggle_T4.ipynb']]),
- p('추론 재현에는 원 실험의 V138_T4_Assets.zip과 V138_T4_Images.zip 또는 같은 hash의 복사본이 추가로 필요하다. 코드 패키지는 전체 MOT 이미지·GT·학습 가중치를 GitHub 본문에 재배포하지 않는다. 따라서 코드 공개와 모든 대용량 원자료의 공개를 같은 의미로 표현하지 않았다. 각 모델 파일 경로와 원 artifact checksum은 manifest와 FILES_SHA256에 남겨 두었다.'),
- p('역전파 학습의 원본 source는 historical_workspace에 보관하였다. 이 archive에는 과거 cache 경로나 workspace를 참조하는 단계별 코드도 있으며, 현재 노트북만으로 모든 과거 실험을 처음부터 한 번에 재학습할 수 있다고 주장하지 않는다. 실행 진입점은 portable Kaggle notebook이다. 미완성 과거 snapshot은 별도 archive note로 구분하였다.'),
- p('Kaggle에서 notebook을 import하고 기존 private assets dataset을 Add Input으로 연결한다. T4×2 환경에서 CUDA_VISIBLE_DEVICES=0으로 한 장만 보이게 한 뒤 위에서 아래로 실행한다. 원 파일 2,914개를 검증하고, forward 출력이 고정된 다음에 GT 평가를 수행한다. 결과 ZIP에는 실행 순서, 환경, source/model/input/output hash, 각 repeat의 trace와 메모리 표가 포함된다.'),
- p('원본 알고리즘·사전학습 모델·데이터셋·평가 도구는 참고문헌 및 THIRD_PARTY 문서에 출처를 남겼다. 생성형 AI는 코드 및 문서 작성과 검사에 보조적으로 사용하였다. 제출자는 코드가 실행하는 범위, 실제 측정값, 아직 검증하지 못한 일반화 및 인과 설명을 구분하여 제시한다.')])
-]
-
-if __name__=='__main__':
-    (HERE/'content.json').write_text(json.dumps(dict(title=TITLE,subtitle=SUBTITLE,abstract=ABSTRACT,github=GITHUB,sections=SECTIONS,references=REFERENCES),ensure_ascii=False,indent=2))
+SECTIONS=[('1. 연구 배경과 목표',
+  [('p',
+    '이번 프로젝트는 사람이 다른 사람에게 가려졌다가 다시 나타날 때, 추적기가 이전 ID를 계속 사용할 수 있는지 궁금해서 시작했다. 처음에는 ByteTrack 논문을 읽고 공개 코드를 실행하면서, 낮은 점수의 검출 '
+    '박스를 버리지 않고 다시 연결하는 방법을 확인했다[1]. 이후에는 기준값을 바꾸는 실험에서 더 나아가, 검출과 예측, 매칭, 트랙 관리가 각각 어떤 역할을 하는지 직접 구현하며 살펴보았다.'),
+   ('p',
+    '초기 목표는 낮은 신뢰도의 박스를 활용해 놓치는 사람을 줄이면서 ID를 유지하는 것이었다. 그러나 기준값을 낮추면 미검출(FN)이 줄어도 오탐지(FP)가 늘었고, 위치가 가까운 박스를 골라도 다른 사람과 연결되는 '
+    '경우가 남았다. 교수님 피드백을 바탕으로 Kalman 필터, Hungarian 할당, 두 단계 매칭과 트랙 생명주기를 NumPy 중심으로 구성하고, 각 단계의 입력과 출력을 확인했다.'),
+   ('p',
+    '그다음에는 사전학습 YOLOv8n 검출기와 OSNet 외형 특징을 사용하고, YOLO 내부 특징으로 위치를 보정하는 Motion MLP와 이전 ID를 다시 연결하는 작은 신경망을 추가했다. 최종 구성은 이 학습 '
+    '모듈들을 기존 추적 과정에 결합한 Combined V138이다. 이 보고서는 처음의 단순한 매칭 실험이 이 구성으로 이어진 과정과, 실제로 좋아진 부분과 해결하지 못한 부분을 함께 정리한다.'),
+   ('table',
+    {'caption': '표 1. 프로젝트에서 구성한 부분과 기존 연구를 사용한 부분',
+     'headers': ['구분', '사용·구현 내용'],
+     'rows': [['사전학습 모듈 사용', 'YOLOv8n 검출기[4], OSNet 외형 특징 추출기[5,7]'],
+              ['직접 구성한 추적 모듈', 'NumPy Kalman filter, IoU, Hungarian 기반 할당, 단계별 matching, confirm/lost/삭제 규칙'],
+              ['역전파 학습 모듈',
+               '공유 P3 Motion MLP, motion–appearance score 보정, candidate/no-match, continuity/source/person head'],
+              ['고정 추론 규칙', 'V138 no-match 보존 guard, alias 충돌 방지, 후보 eligibility와 생명주기'],
+              ['검증·분석', '공식 ByteTrack 동일 검출 비교[6], native TrackEval[9], GT 위치 오차, T4 자원 측정, 실패 개입 실험']]}),
+   ('p',
+    'YOLOv8n과 OSNet은 공개된 모델을 사용했다. 프로젝트에서 구성한 부분은 추적 모듈, 학습할 특징과 손실, ID 재연결 규칙 및 평가 과정이다. V138은 이 최종 실험 구성을 구분하기 위한 버전명으로 '
+    '사용한다.')]),
+ ('2. 관련 연구와 비교 기준',
+  [('p',
+    '관련 연구를 이해할 때에는 위치 예측과 사람 구분의 역할을 나누어 보았다. SORT는 Kalman 필터와 Hungarian 할당을 결합하고[2], Deep SORT는 여기에 외형 특징을 더한다[3]. 이 구분을 '
+    '참고해 기본 추적기를 구성한 뒤, 위치만으로 구분하기 어려운 후보에 외형과 학습된 점수를 사용했다.'),
+   ('p',
+    'ByteTrack은 높은 점수의 검출로 먼저 연결한 뒤, 연결되지 않은 트랙에 낮은 점수의 검출을 한 번 더 사용한다[1]. 최종 비교에는 공식 ByteTrack 코드를 특정 commit으로 고정해 '
+    '사용했다[6]. 검출 입력은 두 추적기 모두 같은 YOLO 결과로 맞췄다. 따라서 비교 대상은 동일 검출 조건의 공식 추적기이며, 원 논문의 YOLOX benchmark와는 실험 조건이 다르다.'),
+   ('p',
+    'YOLOv8n은 사람의 위치와 검출 점수를 얻는 데 사용했다[4]. 외형을 비교할 때에는 공개 MSMT17 사전학습 OSNet x0.25를 동결해 512차원 벡터를 얻었다[5,7]. 이 벡터와 최근 관측 이력을 '
+    '트랙별로 저장하여, 다시 나타난 사람이 과거의 누구와 비슷한지 판단하는 데 활용했다.'),
+   ('p',
+    '평가에는 TrackEval의 HOTA, CLEAR 및 Identity 구현을 사용했다[8,9]. IDF1과 HOTA뿐 아니라 FN, FP, ID 변경 횟수(IDSW), 추적 끊김 횟수(Frag)를 함께 확인했다. '
+    '한 점수만 보면 회복한 관측이 늘어난 효과와 잘못 연결한 비용을 놓칠 수 있기 때문이다. 평가는 전체 시퀀스 단위로 수행했다.'),
+   ('p', '데이터는 MOTChallenge의 MOT17을 사용했다[10,11]. 장면 이름의 FRCNN은 원 데이터의 식별명이며, 이 보고서의 최종 비교에서는 공유된 YOLO 검출 결과를 입력했다.')]),
+ ('3. 전체 구조와 정보 흐름',
+  [('fig',
+    {'name': 'architecture.png',
+     'caption': '그림 1. Combined V138의 추론 경로. 실선은 추론 데이터 흐름이며 GT는 추론 입력에 포함되지 않는다. 구현 모듈의 관계를 정리한 그림이다.'}),
+   ('p',
+    '현재 프레임을 YOLO에 입력하면 사람 박스, 검출 점수와 stride-8 P3 특징을 얻는다. 사람 박스를 잘라 OSNet에 넣으면 외형 벡터가 나온다. 기존 트랙의 예측 위치와 외형 이력을 현재 검출과 비교해 '
+    '연결하고, 새 트랙이 확인되면 과거 ID를 이어받을 수 있는지도 별도로 판단한다.'),
+   ('p',
+    '이 과정을 두 부분으로 나누었다. 앞부분은 기존 트랙과 현재 검출을 연결하고 트랙을 생성·확인·소실 처리한다. 뒷부분인 ID 재연결은 확인된 새 트랙에 과거 ID를 다시 붙일지 결정한다. 예를 들어 내부 '
+    'track 42를 과거 ID 17과 연결하면 출력에는 17을 표시한다. 이때 박스 위치와 검출 점수는 그대로 유지한다.'),
+   ('p',
+    '학습 단계에서는 선택한 YOLO 층과 Motion MLP를 함께 업데이트했다. 최종 비교를 실행할 때에는 모든 신경망의 가중치를 고정했다. 실행 중 바뀌는 것은 Kalman 상태와 외형 이력, ID 연결 '
+    '기록이며, 영상마다 신경망을 다시 학습하는 방식은 아니다.')]),
+ ('4. 기본 추적 모듈의 구현',
+  [('sub', '4.1. Kalman 예측과 보정'),
+   ('p',
+    '자체 Kalman 필터는 중심과 크기, 그 변화량을 x=[cx,cy,w,h,vx,vy,vw,vh]로 저장한다. 관측은 z=[cx,cy,w,h]이다. 한 프레임 동안 현재 속도가 유지된다고 가정하고 다음 위치를 '
+    '예측한다. 공식 ByteTrack도 같은 상수 속도 가정을 사용하지만, 너비 w 대신 종횡비 a=w/h를 상태로 사용한다[6].'),
+   ('eq', 'x⁻ = F x,    P⁻ = F P Fᵀ + Q'),
+   ('eq', 'S = H P⁻ Hᵀ + R,    K = P⁻ Hᵀ S⁻¹,    x = x⁻ + K(z − Hx⁻)'),
+   ('p',
+    '예측 위치와 실제 검출 사이의 차이를 residual로 계산하고, 상태와 관측의 불확실성을 반영한 Kalman gain으로 보정한다. 역행렬을 직접 만들지 않고 선형방정식을 풀었으며, 공분산은 Joseph 형태로 '
+    '갱신한 뒤 대칭화했다. Q와 R에 사용할 잡음의 표준편차는 box 높이에 비례해 정했다. 검출이 없는 프레임에서는 예측만 수행한다. 이 계산은 kalman.py에 구현했다.'),
+   ('p', '너비 예측의 차이는 다음 식으로 볼 수 있다. 자체 구현은 w와 h를 각각 예측하지만, 공식 구현은 a와 h를 예측한 뒤 너비를 복원한다.'),
+   ('eq', '자체: w′ = w + vw,    h′ = h + vh'),
+   ('eq', '공식: a′ = a + va,    h′ = h + vh,    w′ = a′h′'),
+   ('p',
+    '정상 추적 상태의 설명용 예로 w=40, h=100, vw=0, vh=10, va=0을 가정하면 자체 예측은 너비 40·높이 110이고, 공식 표현에서는 a=0.4이므로 너비 44·높이 110이 된다. 중심이 '
+    '같아도 박스 크기가 달라 IoU가 달라질 수 있다는 뜻이다. 이것만으로 어느 필터가 항상 더 정확한지는 알 수 없다.'),
+   ('p',
+    'Lost 트랙을 다루는 방식도 구분했다. 공식 추적기는 lost 상태에서 높이 속도 vh를 0으로 두고 예측한다. 자체 추적기는 필터 예측을 유지하되, 매칭에 사용할 박스 크기는 마지막 관측 크기로 고정한다. 이 '
+    '처리는 Kalman 상태 자체를 바꾸는 것이 아니라 매칭용 박스를 구성하는 규칙이다.'),
+   ('sub', '4.2. 후보 matching과 트랙 생명주기'),
+   ('eq', 'IoU(A,B) = area(A∩B) / area(A∪B)'),
+   ('p',
+    '검출 점수가 0.60 이상이면 high, 0.10 이상 0.60 미만이면 low로 나누었다. 기존 트랙과 high 박스를 먼저 연결한 뒤 남은 low 박스를 사용한다. 자체 추적기의 최소 IoU는 high에서 '
+    '0.30, low와 short-gap recovery에서 0.50이다. 공식 코드의 cost threshold와는 정의가 다르므로 숫자만 직접 비교하지 않았다.'),
+   ('table',
+    {'caption': '표 2. 최종 자체 추적기의 처리 순서',
+     'headers': ['순서', '규칙'],
+     'rows': [['High matching', '확인된 기존 트랙과 high 검출을 먼저 연결한다.'],
+              ['Low matching', '직전 프레임에서 관측된 미연결 confirmed 트랙에 low 검출을 연결한다.'],
+              ['Short-gap recovery', '이전 관측 이후 missing frame이 1–4인 retained confirmed 트랙에 남은 low 박스를 연결한다.'],
+              ['Tentative confirmation', '남은 high 박스로 이전 프레임 tentative 트랙을 확인한다. 실패한 tentative 트랙은 유지하지 않는다.'],
+              ['Birth / lost / expiry',
+               '남은 high 박스로 새 트랙을 만든다. 첫 프레임은 바로 출력하고, 이후 새 트랙은 확인을 기다린다. confirmed 미연결 트랙은 lost로 두며 FPS에 따른 보존 한도를 '
+               '적용한다.']]}),
+   ('p',
+    'Low 박스만으로 새 트랙을 만들지는 않았다. 첫 프레임 이후에 만들어진 트랙은 다음 high 관측으로 확인될 때까지 기다린다. 자체 추적기의 출력 박스는 연결된 검출 박스이고, 공식 ByteTrack은 '
+    'Kalman 상태에서 얻은 박스를 출력한다. 이처럼 매칭 순서, 확인 규칙과 출력 방식이 함께 다르므로 최종 FN 차이를 한 모듈만의 효과로 해석하지 않았다.')]),
+ ('5. YOLO 공유 특징과 Motion MLP 학습',
+  [('fig',
+    {'name': 'motion_training.png',
+     'caption': '그림 2. V82 공유 특징 motion head와 학습 신호. 점선 역방향 화살표는 학습 때만 사용된다. NMS, Hungarian, Kalman 및 최종 tracking metric을 '
+                '통과하는 end-to-end 미분은 하지 않는다.'}),
+   ('p',
+    'Motion MLP에는 이전과 현재 프레임의 YOLO P3 특징을 사용했다. 이전 박스를 폭·높이의 두 배 영역으로 넓히고, 두 특징 맵의 3×3 위치를 bilinear sampling한다. 각 영역을 평균하면 '
+    '64차원이 된다. 정규화한 이전 특징, 현재 특징과 두 특징의 차이를 합친 192차원에 중심·크기·시간 간격 5차원을 더해 총 197차원으로 구성했다. 실제 연산은 grid_sample이다.'),
+   ('eq', 'u = [normalize(old), normalize(new), normalize(new)−normalize(old), cx,cy,w,h,Δt]'),
+   ('eq', 'd = 2 tanh(MLP₁₉₇→₆₄→₃₂→₂(u)),    L = Ldet + SmoothL1(d, dGT)'),
+   ('p',
+    'MLP의 숨은 층에는 ReLU를 사용하고 마지막 출력은 2×tanh로 제한했다. 출력 이동량은 이전 박스의 폭과 높이를 기준으로 정규화한다. dGT는 이동량 정답으로 loss 계산에만 사용한다. 학습에는 GT '
+    '이전 박스를, 실행에는 과거 track 박스를 사용하므로 학습 입력과 실제 입력 사이에 차이가 남는다.'),
+   ('p',
+    '공유 특징 motion 실험(V82)은 같은 초기 상태에서 YOLO를 동결한 조건과 선택 층을 함께 학습한 조건을 각각 2 epoch, 96 update 진행했다. AdamW learning rate는 '
+    'motion 0.001, YOLO 0.00001이며 weight decay는 0.0001이다. YOLO 층 9,15,18,21,22를 선택했고 BatchNorm 통계와 DFL 적분 가중치는 고정했다. 최종 '
+    'epoch 2를 미리 정해 사용했다.'),
+   ('p',
+    '실제로 역전파가 이루어졌는지 gradient도 확인했다. Motion loss만 계산했을 때에는 YOLO 층 9와 15에 gradient가 생겼고, detection loss까지 더하면 선택한 모든 층에서 '
+    'gradient가 확인되었다. 함께 학습한 조건에서는 YOLO state tensor 90개가 바뀌었으며, YOLO를 동결한 조건에서는 변화가 없었다.'),
+   ('eq', 'cused = 0.75 cKalman + 0.25 cvisual'),
+   ('p',
+    '최종 구성은 자체 Kalman 예측에 visual motion을 0.25 비율로 더하는 방식이다. Missing frame이 1–4인 retained lost 트랙의 매칭 중심에만 적용하고, Kalman '
+    '상태·공분산이나 최종 출력 박스를 덮어쓰지는 않는다. 현재 프레임의 특징을 보므로, 이 모듈의 역할은 현재 영상을 보지 않는 미래 예측보다 매칭 전 위치 보정에 가깝다.')]),
+ ('6. 외형 메모리와 학습 기반 ID 재연결',
+  [('sub', '6.1. 기본 matching의 motion-appearance score 보정'),
+   ('p',
+    '기본 매칭에는 위치와 외형을 함께 판단하는 작은 신경망을 사용했다. Pair 18차원과 query 9차원을 받는 기존 ranker 위에 motion, appearance, context와 query 보정 '
+    'head를 붙였다. 구조는 각각 11→16→1, 6→16→1, 8→8→1, 9→16→1이며 숨은 층은 ReLU이다. Context head의 sigmoid 출력 α로 motion과 appearance 보정의 '
+    '비중을 정한다. 이 부분은 seed20261201 checkpoint를 공통으로 고정해 사용했다.'),
+   ('eq', 'sassoc = sbase + α m(pmotion) + (1−α) a(pappearance) − r(q),    α = σ(g(pcontext))'),
+   ('p',
+    '이 score fusion과 앞 절의 위치 보정은 서로 다른 단계다. 위치 보정은 매칭 전에 예측 중심을 바꾸고, score fusion은 IoU gate를 통과한 후보의 연결 점수를 바꾼다. 최종 구성의 '
+    'gate_mode는 baseline이며, Mahalanobis gate나 별도의 gate 확대 규칙은 채택하지 않았다.'),
+   ('sub', '6.2. 외형 메모리와 candidate/no-match 입력'),
+   ('p',
+    'OSNet의 512차원 외형 벡터는 L2 정규화한 뒤 트랙별로 저장했다[5,7]. 대표 외형인 EMA는 이전 값 0.9와 새 값 0.1을 합쳐 다시 정규화한다. 최적화 후에는 최근 high 관측 2개와 '
+    'source context 이력 12개 등 필요한 기록만 유지했다. 따라서 사람 사진 전체를 계속 저장하는 구조는 아니지만, ID 연결 기록까지 모두 상수 크기로 제한한 것은 아니다.'),
+   ('p',
+    'ID 재연결에서는 새 트랙과 과거 ID의 외형 유사도, 위치 겹침, 상대 거리, 크기 비율, 관측 간격, 점수와 메모리 준비 상태를 사용한다. Pair 입력은 26차원, 후보 집합을 요약한 query 입력은 '
+    '12차원이다. Candidate head(26→16→1)와 no-match head(12→8→1)는 숨은 층에 ReLU를 사용한다. 하나는 후보별 연결 점수, 다른 하나는 연결을 보류할 점수를 출력한다. 두 '
+    '출력은 확률이 아닌 logit이다.'),
+   ('eq', 'Aij = candidate_logit(i,j) − no_match_logit(i) − bias'),
+   ('p',
+    'Candidate 점수가 no-match와 bias를 넘을 때 연결의 이득이 있다고 본다. Bias는 seed 20261201/2/3에서 각각 1/0/2로 고정했다. 점수가 충분해도 이미 사용 중인 ID, '
+    '시간적으로 겹치는 track과 이미 연결한 alias는 제외한다. 여러 새 트랙이 같은 old ID를 요구하면 no-match를 포함한 전역 할당으로 정한다.'),
+   ('sub', '6.3. 정체성과 이전 ID 연속성의 분리'),
+   ('p',
+    '실험 중에는 같은 사람처럼 보이는 것과 그 사람에게 특정 old ID를 돌려주는 것이 다른 문제임을 확인했다. 그래서 pair 26, query 12, source history 18, rivalry 8을 합친 '
+    '64차원 context를 만들었다. Source 이력은 18→16→8로 요약하고, continuity risk는 context와 합친 72→24→1로 계산한다. Person head는 64→16→1이다. '
+    'Continuity/source 부분은 2,226개, 추가 person head는 1,057개 파라미터이다.'),
+   ('eq', 'sprior = sbase − 4σ(zcontinuity),    sfused = sbase − 4σ(zcontinuity − tanh(zperson))'),
+   ('p',
+    'V138 guard는 먼저 person 보정 전 advantage를 확인한다. A0 = sprior − no_match − bias가 0 이하이면 sguard = min(sfused, sprior)를 사용하고, '
+    '나머지에는 sfused를 사용한다. 쉽게 말해 이전에 거절한 연결을 person 점수만으로 새로 허용하지 않도록 한 것이다. Guard 자체는 학습하지 않는 고정 규칙이다. 이미 양수인 잘못된 후보까지 모두 '
+    '막지는 못한다.')]),
+ ('7. 학습 조건과 모듈 검증',
+  [('table',
+    {'caption': '표 3. 최종 구성으로 이어진 학습 단계와 검증 범위',
+     'headers': ['단계', '학습 내용', '설정·주의점'],
+     'rows': [['Shared motion V82',
+               'YOLO 선택 층과 Motion MLP',
+               '2 epoch, AdamW, motion lr0.001 / YOLO lr0.00001, loss=Ldet+Lmotion'],
+              ['Re-linking V95 계열',
+               'Candidate / no-match',
+               'Query CE + 0.25 pair BCE, hard-negative 가중, unknown label은 supervision에서 제외'],
+              ['Continuity/source V129',
+               '위험도와 rivalry / prior 보존',
+               '30 epoch budget, AdamW lr0.001, weight decay0.0001, clip5; 개발 fold loss로 checkpoint 선택'],
+              ['Person V137 frozen-person',
+               'Continuity를 고정하고 person만 학습',
+               '고정 60 update, AdamW lr0.001, weight decay0.0001, clip5; 새로운 validation 선택 없음'],
+              ['Guard V138', '학습 점수에 no-match 보존 규칙 적용', '추가 학습과 새 threshold 탐색 없음'],
+              ['최종 Kaggle 및 classifier 제거', '동결된 모델의 비교·최적화', '새 학습 없음; 정확한 출력 일치와 네 paired repeat']]}),
+   ('p',
+    '재연결 학습에는 올바른 후보를 고르는 것과 아무 후보도 고르지 않는 것을 함께 넣었다. 여러 positive 후보가 있으면 그 후보들의 확률 질량을 합쳐 query loss를 계산한다. Pair BCE에는 정답을 '
+    '확인한 label을 사용하고 hard negative에 더 큰 가중치를 준다. 정답이 불확실한 예제는 무조건 negative로 넣지 않았다.'),
+   ('eq', 'Lrelink = Lquery + 0.25 Lpair'),
+   ('p',
+    'Continuity 학습에는 candidate/source BCE, query loss, 경쟁 후보 간 ranking과 확인된 prior match를 보존하는 항을 사용했다. 기본식은 L = BCE + 0.5 '
+    'Lsource + 0.5 Lquery + 0.5 Lrank + 0.02 Lpositive + 0.5 Lkeep이다. 마지막 person 학습에서는 continuity와 base/no-match를 고정하고 자연 '
+    '예제와 identity probe의 BCE를 평균했다. 손실이 줄어드는지와 실제 ID 연결이 바뀌는지를 각각 확인했다.'),
+   ('p',
+    '후단 head는 장면별 fold를 나누어 해당 영상 전체를 fitting 예제에서 제외했다. 다만 detector와 motion, 이전 규칙을 개발하는 동안 같은 장면을 여러 번 보았다. 따라서 head의 '
+    'fold가 나뉘어 있어도 최종 시스템 전체의 결과는 개발 데이터 결과로 제시한다.'),
+   ('p',
+    '최종 세 seed는 같은 detector/motion checkpoint 위에서 후단 head가 달라지는 조건이다. Detector부터 전체 모델을 세 번 독립 학습한 결과는 아니다. DanceTrack '
+    '0016과 0020은 새 tuning에 사용하지 않았고, 이 보고서의 최종 결과는 MOT17 세 개발 장면의 통제 비교로 한정했다.'),
+   ('p',
+    '모듈을 구현한 뒤에는 알려진 입력으로 IoU, assignment와 Kalman 계산을 확인했다. 낮은 점수에서 birth가 생기지 않는지, tentative 확인과 lost 만료가 규칙대로 되는지도 검사했다. '
+    '최종 구현 최적화에서는 검출 순서, embedding, 출력 파일 hash와 전체 시퀀스 지표를 대조하여 계산을 바꾸지 않았는지 확인했다.')]),
+ ('8. 최종 평가 설계',
+  [('table',
+    {'caption': '표 4. 최종 정확도 비교의 데이터와 조건',
+     'headers': ['항목', '조건'],
+     'rows': [['개발 장면', 'MOT17-04-FRCNN 1,050프레임(30fps), 05 837프레임(14fps), 11 900프레임(30fps)'],
+              ['전체 수', '2,787프레임, 전처리된 eligible GT 관측 63,910개'],
+              ['검출 / 외형',
+               '공유 frozen YOLO, 640 letterbox, NMS conf0.1 / IoU0.7 / person / max1000; OSNet FP32, batch64 및 원래 tail'],
+              ['공식 추적기', '고정 공개 commit, track_thresh0.6, track_buffer30, match_thresh0.9, mot20=False, 원 FPS-scaled buffer'],
+              ['학습·튜닝', '최종 비교 중 없음. 기존 개발 장면이므로 independent test로 명명하지 않음'],
+              ['Seed', '20261201/2/3 전체 보고; 대표 seed20261203을 사전 지정'],
+              ['자원 반복', '동일 한 T4에서 A→B / B→A / B→A / A→B, 독립 프로세스 8개']]}),
+   ('p',
+    '두 추적기가 매 프레임 새로 계산한 YOLO 박스·점수·순서가 같은지 확인한 뒤 정확도를 비교했다. 실행 시간을 잴 때도 YOLO를 실제로 실행했다. 고정 검출 캐시는 일치 여부를 검사하는 데만 사용했으며, 검출 '
+    '계산을 생략한 시간을 전체 실행 시간으로 보고하지 않았다.'),
+   ('eq', 'IDF1 = 2 IDTP / (2 IDTP + IDFP + IDFN)'),
+   ('p',
+    'IDF1은 전체 시퀀스에서 예측 ID와 정답 인물의 대응을 평가하고, IDSW는 추적 중 ID가 바뀐 사건을 센다. HOTA는 검출과 연관 품질을 함께 평가한다[8,9]. 따라서 IDF1/HOTA가 높아져도 '
+    'IDSW나 Frag가 함께 줄어드는 것은 아니다.'),
+   ('p',
+    'GT 위치와의 비교에서는 출력 박스 중심 오차와 매칭 전 예측 중심 오차를 구분했다. 예측 오차는 source 관측이 GT와 연결되고 target에도 같은 평가 대상 GT가 있을 때 계산했으며, target '
+    '검출이나 매칭 성공은 필수로 요구하지 않았다. 공통 GT/frame과 source frame까지 같은 집합을 따로 비교했다. 중복 예측은 정답에 가까운 것을 고르지 않고 source gap과 raw ID 순서로 '
+    '정했다.')]),
+ ('9. 공식 ByteTrack과의 정확도 비교',
+  [('table',
+    {'caption': '표 5. 동일 YOLO 검출 조건의 합산 정확도. 대표 seed20261203, 본 프로젝트 실측',
+     'headers': ['지표', '공식 ByteTrack', 'Combined V138', '변화'],
+     'rows': [['FN ↓', '28,557', '24,519', '−4,038 (−14.14%)'],
+              ['FP ↓', '2,579', '4,299', '+1,720'],
+              ['IDSW ↓', '127', '132', '+5'],
+              ['Frag ↓', '299', '496', '+197'],
+              ['IDF1 ↑', '59.164', '64.914', '+5.750점'],
+              ['HOTA ↑', '46.999', '52.066', '+5.067점']]}),
+   ('fig',
+    {'name': 'accuracy.png', 'caption': '그림 3. 대표 seed의 IDF1/HOTA 비교. 공식 추적기에 비해 높지만, 표 5의 FP·IDSW·Frag 증가도 함께 해석해야 한다.'}),
+   ('table',
+    {'caption': '표 6. Combined의 세 seed와 장면별 차이',
+     'headers': ['구분', 'IDF1', 'HOTA', 'IDSW'],
+     'rows': [['Seed20261201', '65.877', '52.631', '128'],
+              ['Seed20261202', '65.493', '52.408', '131'],
+              ['Seed20261203 (primary)', '64.914', '52.066', '132'],
+              ['공식 ByteTrack', '59.164', '46.999', '127']]}),
+   ('sub', '9.1. 추적 품질 개선의 실제 의미'),
+   ('p',
+    '여기서 추적 품질이 좋아졌다는 것은 더 많은 정답 관측을 출력에 유지하고, 전체 시퀀스의 IDF1과 HOTA가 높아졌다는 뜻이다. GT 관측 63,910개 중 출력 TP는 35,353개에서 39,391개로 '
+    '늘었다. 차이인 4,038개는 서로 다른 사람 수가 아니라 사람-프레임 관측 수다. 같은 사람이 여러 프레임에 나타나면 각각 센다. 두 추적기에 같은 검출을 넣었으므로, 이 FN 감소는 YOLO 검출기가 더 '
+    '좋아졌다는 뜻은 아니다.'),
+   ('p',
+    'IDF1은 5.750점, HOTA는 5.067점 높아졌지만 IDSW는 127개에서 132개로 늘었다. 더 많은 관측을 유지하는 이득과 일부 ID 연결 오류가 동시에 나타난 결과다. Frag도 299개에서 '
+    '496개로 늘었으므로 모든 사람을 더 오래 끊김 없이 추적했다고 설명할 수는 없다. 개선은 관측 coverage와 전체 평가 점수에서 확인되었고, ID 변경과 끊김은 남은 문제이다. 이 비교만으로 각 모듈의 '
+    '기여를 따로 나눌 수는 없다.'),
+   ('p',
+    '세 seed 모두 공식 추적기보다 IDF1/HOTA가 높았고 IDSW는 많았다. IDF1 평균±표본 표준편차는 65.428±0.485, HOTA는 52.369±0.285였다. 이는 공유 '
+    'detector/motion 조건에서 후단 seed에 따른 변화를 정리한 값이다.'),
+   ('p',
+    '장면별로 보면 IDSW는 04에서 65→74, 05에서 46→41, 11에서 16→17이었다. 05에서는 5개 줄었지만 다른 두 장면의 증가가 더 커서 합계는 5개 늘었다. FN과 IDF1/HOTA는 세 장면 '
+    '모두 개선되었고 FP와 Frag는 모두 증가했다. 처음 목표였던 ID switch 감소는 장면별로 달랐으며, 전체 합계에서는 달성하지 못했다.')]),
+ ('10. GT 위치 오차와 해석 범위',
+  [('table',
+    {'caption': '표 7. 공통 GT/frame 및 공통 source 조건에서의 중심 오차, 대표 seed',
+     'headers': ['비교 subset', '표본 수', '공식 평균 L2', 'Combined 평균 L2'],
+     'rows': [['출력 공통 target', '34,460', '9.748 px', '9.706 px'],
+              ['Prior 공통 target', '35,552', '11.182 px', '10.883 px'],
+              ['Prior 공통 target + source', '34,967', '10.900 px', '10.740 px']]}),
+   ('p',
+    '같은 target과 source를 비교한 예측 중심 RMSE는 17.026→16.762 px, 이미지 대각선 대비 평균 오차는 0.6243%→0.6137%였다. 평균 pixel 오차의 감소율은 약 1.47%였다. '
+    '감소 폭이 작고 현재 영상 특징도 사용하는 시스템 간 비교이므로, 이것만으로 Motion MLP가 Kalman보다 항상 더 정확하다고 판단하지 않았다.'),
+   ('p',
+    '공통 source 예측 34,967개 중 34,397개는 직전 관측으로부터의 자체 Kalman 예측이었다. Visual motion이 작동한 공통 집합 중 관측 간격 2–4의 181개에서는 평균 오차가 '
+    '20.697→18.569 px, 5–15 bin의 40개에서는 25.333→20.918 px였다. 이 작은 집합에는 서로 다른 tracking state가 선택된 조건도 포함되므로, 장시간 가림 전체의 회복 '
+    '성능을 대표한다고 보기는 어렵다.'),
+   ('p',
+    '위치 오차와 함께 coverage를 확인한 이유는 어려운 대상을 적게 출력하면 오차 평균만 좋아질 수 있기 때문이다. 공식 TP coverage는 55.317%, Combined는 61.635%였다. 각 시스템이 '
+    '성공한 서로 다른 관측 전체에서 계산하면 출력 평균 오차는 10.005→10.165 px가 된다. 공통 집합의 비교와 전체 출력 집합의 비교를 구분해 해석했다.'),
+   ('p',
+    '또한 관측 gap을 그대로 가림 시간이라고 부르지 않았다. Gap에는 실제 가림 외에도 detector 미검출, 화면 밖 이동과 matching 실패가 섞일 수 있다. 가림 길이에 따른 성능을 확인하려면 이 '
+    '원인을 구분한 별도 평가가 필요하다.')]),
+ ('11. 시간 및 공간 비용 비교',
+  [('table',
+    {'caption': '표 8. 공식 추적기 비교 세션의 자원 비용. 네 반복의 평균',
+     'headers': ['항목', '공식 ByteTrack', 'Combined V138'],
+     'rows': [['Full pipeline', '29.540 ms/frame', '122.641 ms/frame'],
+              ['Effective FPS', '33.85', '8.15'],
+              ['Peak allocated GPU', '35.691 MiB', '288.556 MiB'],
+              ['Peak reserved GPU', '58.000 MiB', '354.000 MiB'],
+              ['Sampled max CPU RSS', '1,425.331 MiB', '1,740.983 MiB']]}),
+   ('fig',
+    {'name': 'costs.png', 'caption': '그림 4. 같은 T4 세션에서 측정한 전체 pipeline 및 GPU/CPU 메모리. 각 비용이 커진 사실을 정확도 개선과 별도로 보고한다.'}),
+   ('p',
+    '정확도 개선의 비용도 컸다. Combined는 네 paired repeat 모두 공식 추적기보다 느렸고 전체 시간은 평균 약 4.15배였다. OSNet appearance 단계가 71.05 ms/frame으로 '
+    '전체의 57.9%를 차지했다. Tracker update만의 23.40 ms에는 외형 추출이 빠져 있으므로 이를 전체 속도로 사용하지 않았다. 공식 조건에는 필요 없는 V138 모듈을 GPU에 올리지 않았다.'),
+   ('p',
+    '시간에는 이미지 읽기, 전처리, 전송, 실제 YOLO/NMS 실행과 필요한 모듈·worker 대기를 포함했다. 두 조건 모두 frame마다 같은 CUDA synchronization을 적용했다. 모델 로딩, 출력 '
+    '저장, hash 기록과 GT 평가는 시간 밖에 두었다. 각 장면 첫 10프레임은 latency 집계에서만 제외하고 정확도와 GPU peak에는 포함했다.'),
+   ('p',
+    'GPU 메모리는 PyTorch의 allocated와 reserved를 나누어 기록했다. CPU RAM은 샘플링한 RSS이며 실제 순간 최대값과 같다고 보장하지 않는다. 추적 상태 메모리에는 제한된 history뿐 '
+    '아니라 남아 있는 ID alias도 포함했다. 서로 다른 메모리 지표를 합쳐 하나의 절감량으로 계산하지 않았다.'),
+   ('p',
+    '계산량을 단순화하면 고정 차원 Kalman 예측은 트랙 수 T에 대해 O(T), 후보 행렬은 O(TD), 정사각 dense Hungarian 할당은 n=max(T,D)에 대해 O(n³)로 설명할 수 있다. '
+    'Combined에는 검출 crop 수에 따른 OSNet, MLP scoring과 ID 재연결이 추가된다. 실제 속도는 후보 수, 구현과 장비의 영향을 받으므로 이론식과 T4 실측값을 함께 제시했다.')]),
+ ('12. 출력 보존 classifier 제거 실험',
+  [('p',
+    '실행 비용을 줄이기 위해 OSNet의 평가 경로도 확인했다. 평가 모드에서는 512차원 embedding을 반환한 뒤 종료해 classifier를 호출하지 않는다[7]. 그러나 checkpoint에는 '
+    '4,101×512 weight와 4,101 bias, 총 8,415,252 byte(8.025410 MiB)의 FP32 파라미터가 남아 있었다. CPU에서 checkpoint를 엄격히 읽은 뒤 이 module만 '
+    'Identity로 교체하고 GPU로 옮겼다.'),
+   ('table',
+    {'caption': '표 9. 별도 동일-T4 세션에서 Combined와 classifier 제거만 비교',
+     'headers': ['항목', '원래 Combined', 'Classifier 제거', '변화'],
+     'rows': [['Full pipeline', '123.274 ms', '123.141 ms', '−0.108%'],
+              ['Peak allocated GPU', '275.446 MiB', '268.779 MiB', '−6.667 MiB'],
+              ['Peak reserved GPU', '354.000 MiB', '338.000 MiB', '−16.000 MiB'],
+              ['Sampled max CPU RSS', '1,742.700 MiB', '1,761.787 MiB', '+19.087 MiB']]}),
+   ('fig',
+    {'name': 'classifier.png', 'caption': '그림 5. Classifier 제거 ablation의 같은 세션 결과. 두 GPU 지표는 서로 중복되는 측정이므로 절감량을 더하지 않는다.'}),
+   ('p',
+    '변경 전후 2,787프레임과 세 seed, 총 8,361개 frame/seed 쌍을 비교했다. 입력 batch와 순서, 원본·정규화 embedding, 최종 출력 및 확인한 Kalman/alias 상태가 같았다. '
+    'Classifier 호출은 0회, active weight hash도 동일했다. 네 반복 모두 allocated GPU 메모리가 6.667 MiB, reserved가 16 MiB 줄었다.'),
+   ('p',
+    '시간은 두 반복에서 빨라지고 두 반복에서 느려졌다. 변화율은 +0.568%, +0.228%, −0.316%, −0.906%였고 평균은 −0.108%였다. CPU RSS는 평균 19.09 MiB 증가했다. 이미 '
+    '계산에 쓰지 않던 층을 제거한 것이므로, 이 실험의 성과는 속도보다 출력 보존과 GPU 메모리 절감에 있다.'),
+   ('p',
+    '이 결과는 표 8과 다른 T4 세션에서 측정했다. 감소율은 표 9의 baseline 275.446 MiB를 기준으로 계산했다. 서로 다른 세션의 값을 섞지 않았으며, precision이나 batch를 바꾸는 '
+    '실험도 포함하지 않았다. 이런 변경은 부동소수점 결과를 바꿀 수 있어[12] 별도의 정확도 검사가 필요하기 때문이다.')]),
+ ('13. 실험 중 어려움과 해결 과정',
+  [('sub', '13.1. 검출 실패와 연결 실패를 구분하기'),
+   ('p',
+    '처음에는 FN이 많으면 낮은 점수 박스를 더 쓰면 될 것으로 생각했다. 하지만 사람 위치에 쓸 만한 검출이 없는 경우와, 박스가 있어도 gate·확인·생명주기에서 출력하지 못하는 경우는 해결 방법이 달랐다. '
+    '이후에는 threshold만 조정하기보다 관측이 어느 단계에서 사라졌는지 추적했다. Gate 밖의 후보는 점수를 잘 학습해도 기본 matching에 사용할 수 없다는 점도 확인했다.'),
+   ('sub', '13.2. 외형이 비슷한 것과 올바른 ID를 주는 것'),
+   ('p',
+    'Appearance memory를 추가해도 ID 오류가 사라지지는 않았다. 외형 점수가 높더라도 이전 ID가 다른 track에 사용 중이면 연결해서는 안 된다. 이 때문에 person identity와 '
+    'prior-ID continuity를 나누고 source 이력과 경쟁 후보를 함께 입력했다. 비슷한 외형이나 겹친 crop은 가능한 원인이지만, 모든 memory 실패가 이 때문이라고 확인한 것은 아니다.'),
+   ('sub', '13.3. ID가 처음 잘못 연결된 지점 찾기'),
+   ('fig',
+    {'name': 'failure.png',
+     'caption': '그림 6. Scene05 seed2 학습 prefix에서 확인한 source-ID 선점 사례. 개별 frame/ID를 차단한 실험은 원인 진단용이며 실제 배포 규칙에 넣지 않았다.'}),
+   ('p',
+    '구체적인 ID 오류는 V137의 Scene05 seed2 학습 구간에서 추적했다. Frame 283의 new64→old57은 person 보정 전 advantage −0.064810이 보정 후 '
+    '+0.036920으로 바뀌어 허용되었다. 그 결과 old57이 먼저 사용되어 frame 286의 new67은 그 ID를 선택할 수 없었고 old61로 연결되면서 GT26에 ID switch가 추가되었다. 마지막에 '
+    '잘못 보이는 match보다, 그보다 앞선 ID 선점이 원인이었다.'),
+   ('p',
+    'Frame 283의 연결만 끄면 reference 결과로 돌아왔지만, frame 286의 fallback 하나만 끄는 것으로는 switch가 사라지지 않았다. 이 진단을 바탕으로 person 보정이 기존 '
+    'no-match를 뒤집지 못하게 하는 V138 guard를 만들었다. 특정 frame 번호나 ID를 실제 규칙에 넣지는 않았다. Frame 283 pair의 학습 label은 unknown으로 유지했다. 나중에 '
+    '오류가 생겼다는 이유만으로 그 pair를 wrong-person 정답으로 바꾸지 않았다.'),
+   ('p',
+    '학습을 늘리는 실험도 항상 도움이 되지는 않았다. 일부 continuity 재학습에서는 fitting margin이 좋아졌지만 비교 영상의 출력은 그대로였고, 필요한 재연결까지 거절하는 경우도 있었다. 그래서 '
+    'checkpoint는 loss만으로 판단하지 않고 FN, IDSW와 IDF1을 함께 비교했다. 최종 구성에는 확인된 회귀를 막는 guard를 남겼지만, 공식 추적기보다 IDSW가 5개 많다는 한계도 그대로 '
+    '남았다.'),
+   ('table',
+    {'caption': '표 10. 피드백 항목과 확인한 증거',
+     'headers': ['피드백', '수행한 내용', '남은 한계'],
+     'rows': [['모듈 직접 구현·역할 검증', '자체 KF/IoU/할당/생명주기, 함수·reference 대조', '구현 내용과 기존 알고리즘, 보조 도구의 역할을 구분'],
+              ['역전파 신경망 활용', '공유 P3 Motion MLP와 ID 관련 head, gradient audit', '최종 metric까지 end-to-end 미분하지 않음'],
+              ['위치와 GT 비교', '공통 target/source prior, 오차와 coverage', '현재 특징을 보는 보정, 독립 MLP 효과 아님'],
+              ['공식 모델과 비용 비교', '동일 검출, 단일 T4, 네 paired repeat', '학습·pipeline 구조 차이를 모두 인과 분해하지 못함'],
+              ['가림 뒤 ID 유지', '잘못된 source 선점·no-match·eligibility 분석', '일반화된 occlusion-duration 실험과 독립 검증은 부족']]})]),
+ ('14. 결론과 앞으로의 연구',
+  [('sub', '14.1. 출발점에서 최종 구성까지'),
+   ('p',
+    '처음에는 ByteTrack의 낮은 점수 박스가 가림 뒤 ID 유지에 어떤 도움을 주는지 확인하는 것이 목표였다. 학기 말에는 자체 Kalman·할당·생명주기에 공유 특징 Motion MLP, 외형 이력과 학습 '
+    '기반 ID 재연결을 결합하고, 공식 추적기와 정확도·위치·실행 비용을 같은 조건에서 비교하는 단계까지 진행했다. 공개 코드를 실행하는 데서 시작해 각 모듈의 입력과 결과를 설명하고 검증하는 과정으로 발전했다.'),
+   ('p',
+    '최종 개발 장면 비교에서는 FN이 14.14% 줄고 IDF1이 5.750점, HOTA가 5.067점 높아졌다. 반면 IDSW는 127→132, Frag는 299→496으로 늘었고 전체 시간도 '
+    '29.540→122.641 ms/frame으로 증가했다. 따라서 이번 결과는 더 많은 관측과 높은 전체 점수를 얻는 대신 일부 ID 오류와 비용이 늘어난 구성으로 정리한다. 처음 원했던 전체 ID switch '
+    '감소는 아직 남은 과제다.'),
+   ('p',
+    'Classifier 제거는 정확도를 높이는 학습 결과와 구분했다. 테스트한 출력은 같았고 GPU 메모리는 줄었지만, 실질적인 속도 개선은 확인하지 못했다. 반복 사용한 개발 장면, 공유 checkpoint, 작은 '
+    '일부 recovery 집합과 학습·추론 입력 차이도 일반화를 판단할 때 고려해야 한다.'),
+   ('sub', '14.2. 다음 연구에서 먼저 확인할 것'),
+   ('p',
+    '다음에는 사용하지 않은 정답 label이 있는 장면을 먼저 정하고, 현재 가중치와 기준값을 고정한 상태로 평가하려 한다. 그 결과를 보고 같은 장면에서 다시 기준을 고르지는 않을 것이다. FN, FP, IDSW, '
+    'Frag, IDF1/HOTA와 위치 오차를 함께 기록하고, 실제 가림과 단순 미검출을 구분해 관측 간격별로 분석할 계획이다.'),
+   ('p',
+    '모델을 더 크게 만들기 전에, 남은 ID 오류를 검출 부재, gate 탈락, 후보 만료, ID 경쟁과 오선택으로 나누어 보려 한다. 학습 장면에서 확인한 correct re-link와 hard negative를 '
+    '모으고, 바꾼 모듈 하나의 효과를 비교할 것이다. 특히 Kalman-only와 Motion MLP 보정 조건의 lifecycle·출력 규칙을 맞춘 비교가 필요하다. 이를 통해 전체 모델의 개선과 motion 보정 '
+    '자체의 기여를 구분할 수 있다.'),
+   ('sub', '14.3. 실제 환경으로 확장할 때'),
+   ('p',
+    '실제 적용은 허용된 캠퍼스 보행 통로 같은 한 카메라 환경의 짧은 영상부터 검토하려 한다. 조명, 카메라 움직임, 사람 밀도와 긴 가림이 달라질 때 같은 사람을 유지하는지 확인하고, 촬영·보관 허용 범위를 먼저 '
+    '정할 것이다. 이번 실험만으로 실제 현장에서 안정적으로 동작한다고 보지는 않는다.'),
+   ('p',
+    '실시간 사용에는 속도 개선도 필요하다. 예를 들어 30fps 영상은 프레임당 약 33.3 ms의 처리 예산을 갖지만 현재 Combined는 122.641 ms이다. 먼저 appearance 단계의 CPU crop '
+    '준비, 전송과 GPU 추론 시간을 나누어 측정하고, 제한된 buffer로 작업을 겹치는 방식을 검증하려 한다. 이후 특징 추출기 경량화를 시도하더라도 속도·메모리와 ID 오류를 함께 평가해 손실을 확인할 '
+    '것이다.'),
+   ('p',
+    '이번 프로젝트에서 얻은 가장 중요한 배움은 위치가 가까운 박스, 같은 사람처럼 보이는 박스, 올바른 이전 ID를 가진 박스가 반드시 같지는 않다는 점이다. 앞으로도 점수가 올랐다는 결과에서 멈추지 않고, 어떤 '
+    '관측을 더 유지했고 어떤 연결을 잘못했는지 코드와 실제 frame으로 설명하는 방향으로 연구를 이어가고 싶다.')]),
+ ('부록 A. 코드와 재현 자료',
+  [('p',
+    '프로젝트 코드와 실험 자료는 아래 GitHub 저장소의 final_2026 폴더에 공개했다. portable_assets/code에는 최종 추론 모듈, experiments에는 비교·최적화 코드, '
+    'notebooks에는 Kaggle 실행 절차, verified_results에는 확인한 표와 프로토콜을 정리했다. SOURCE_MAP.md에서 보고서의 모듈 설명과 주요 파일을 함께 볼 수 있다.'),
+   ('table',
+    {'caption': '표 A1. 보고서 설명과 파일의 대응',
+     'headers': ['설명', '주요 파일'],
+     'rows': [['KF / IoU / 할당', 'portable_assets/code/kalman.py, assignment.py'],
+              ['단계별 matching / lifecycle', 'portable_assets/code/tracker84.py, size_tracker.py'],
+              ['공유 P3 motion / 학습',
+               'model82.py, shared_model.py; historical_workspace/.../shared_feature_joint_v82/train82.py'],
+              ['Candidate / no-match / alias', 'model95.py, features95.py, decoder96.py'],
+              ['Continuity / person / guard', 'model129.py, model135.py, model137.py, run_colab.py'],
+              ['Classifier 제거 / 동등성', 'experiments/kaggle_osnet_classifier_v159/classifier_variant.py, classifier_proof.py'],
+              ['실행 절차', 'notebooks/V138_vs_Official_ByteTrack_Kaggle_T4.ipynb 및 V138_OSNet_NoClassifier_Kaggle_T4.ipynb']]}),
+   ('p',
+    '실행에는 원 실험의 V138_T4_Assets.zip과 V138_T4_Images.zip 또는 같은 hash의 파일이 필요하다. 전체 MOT 이미지·GT와 학습 가중치는 이 소스 추가 폴더에 포함하지 않았으며, '
+    '필요한 경로와 checksum은 manifest와 FILES_SHA256에 기록했다. 데이터셋 URL은 참고문헌 [11]에 제시했다.'),
+   ('p',
+    '과거 학습·분석 코드는 historical_workspace에 보관했다. 일부 단계는 당시의 cache와 workspace 경로를 사용하므로 모든 실험을 현재 노트북 하나로 처음부터 재학습할 수 있는 형태는 '
+    '아니다. 최종 동결 모델의 실행은 portable Kaggle notebook을 기준으로 하며, 미완성 과거 snapshot은 archive note로 구분했다.'),
+   ('p',
+    'Kaggle notebook에 기존 assets dataset을 연결하고 한 T4만 사용하도록 설정한 뒤 순서대로 실행한다. 원 파일 2,914개를 검증하고 추론 출력을 고정한 다음 GT 평가를 수행한다. 결과 '
+    'ZIP에는 실행 순서, 환경, source/model/input/output hash와 반복별 시간·메모리 기록을 남겼다.'),
+   ('p',
+    '사용한 논문, 공개 코드, 사전학습 모델과 평가 도구는 참고문헌과 THIRD_PARTY 문서에 출처를 기록했다. 코드 정리와 문서 검토에는 생성형 AI를 보조 도구로 사용했으며, 보고서의 수치는 실행 로그와 평가 '
+    '파일로 확인했다.')])]
