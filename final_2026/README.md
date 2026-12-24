@@ -15,9 +15,13 @@ Do not mix resource values from the two sessions. All three seeds are reported; 
 
 ## Reproduce frozen comparisons
 
-Import a notebook from `notebooks/` into Kaggle; attach the original private V138_T4_Assets and Images datasets; select T4 ×2 and Internet ON; run from the top. Only one visible T4 is used. The notebook verifies all original assets, source hashes, exact detections/embeddings/outputs, native whole-sequence accuracy and four balanced paired repeats, then exports a results ZIP.
+Start with the [public weights + official MOT17 instructions](public_run/README.md). The [new Kaggle notebook](notebooks/V138_Public_Weights_MOT17_Kaggle_T4.ipynb) downloads code and weights automatically; attach official MOT17 training data as a private input. The previous private asset ZIPs are not needed for this new notebook. Older notebooks retain their original-bundle setup.
 
-**Artifact dependency:** Original trained weights and MOT17 images/GT are not included in this GitHub source addition. Reproduction requires the original `V138_T4_Assets.zip` and `V138_T4_Images.zip` or an equivalent hash-verified copy. Their checksums and model paths are in `portable_assets/FILES_SHA256.json` and `manifest.json`. This release does not claim all training data/caches have been independently reconstructed from scratch. Obtain MOT17 from its publisher. Large original artifacts must be shared separately if a reviewer needs to execute the frozen checkpoints.
+- [Required weights download](https://raw.githubusercontent.com/Yamin310702/bytetrack-association-study/main/final_2026/weights/V138_Required_Weights.zip) — 23 original files, 38 MiB, all three seeds/scenes.
+- [Official MOT17 dataset](https://motchallenge.net/data/MOT17/) — use training scenes 04/05/11-FRCNN with images, GT and seqinfo.ini.
+- [Code-only download](code_only/V138_Final_Code_Only.zip?raw=true).
+
+Checkpoints and required input files are hash-verified. Dataset imagery and GT are not redistributed here. Model weights are inference dependencies; historical training caches are still outside this portable execution workflow.
 
 ## Code and attribution
 

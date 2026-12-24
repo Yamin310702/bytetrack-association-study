@@ -1,0 +1,16 @@
+{
+  "code_cell_syntax": "PASS",
+  "unchanged_compute_cells": [
+    2,
+    4,
+    8,
+    12,
+    14,
+    16,
+    18
+  ],
+  "weights_sha256": "aee90a1dd46f5c44cf94fc0f2e363abf0cacb220f1a1468ba51c97b176c6fe4d",
+  "code_package_sha256": "076e7c8238756ab2a5aca11970876fd32fcdcfdbca18526ab46e73fe6b4bbe04",
+  "old_private_asset_ZIPs_required": false,
+  "T4_execution_in_this_session": false
+}

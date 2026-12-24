@@ -1,0 +1,9 @@
+{
+  "files": 23,
+  "uncompressed_checkpoint_bytes": 42936890,
+  "archive_bytes": 39851074,
+  "archive_MiB": 38.0,
+  "archive_sha256": "aee90a1dd46f5c44cf94fc0f2e363abf0cacb220f1a1468ba51c97b176c6fe4d",
+  "original_checkpoint_bytes_unchanged": true,
+  "images_GT_detections_results_included": false
+}

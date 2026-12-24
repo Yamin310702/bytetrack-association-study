@@ -1,0 +1,12 @@
+{
+  "extracted_official_style_folder_staging": "PASS",
+  "official_ZIP_member_extraction": "PASS",
+  "corrupt_image_hash_rejected": true,
+  "required_verified_files": 2895,
+  "checkpoints": 23,
+  "images": 2787,
+  "source_and_checkpoint_bytes_unchanged": true,
+  "GPU_execution": false,
+  "local_neural_execution": false,
+  "local_neural_execution_note": "Local validation environment has no ultralytics; no GPU/accuracy/runtime claim is made."
+}
