@@ -4,13 +4,13 @@
 
 최종 **Combined V138**의 코드, 학습/분석 소스, 실행 노트북과 검증 결과는 **[final_2026](final_2026/README.md)** 에 정리했습니다.
 
-- [한국어 최종보고서 PDF](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_REVIEW.pdf) / [편집 가능한 Word](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_REVIEW.docx)
+- [한국어 최종보고서 PDF](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_TEMPLATE.pdf) / [편집 가능한 Word](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_TEMPLATE.docx)
 - [모듈 및 학습 코드 안내](final_2026/SOURCE_MAP.md)
 - [동일 YOLO 검출의 공식 ByteTrack 비교 노트북](final_2026/notebooks/V138_vs_Official_ByteTrack_Kaggle_T4.ipynb)
 - [검증된 결과와 프로토콜](final_2026/verified_results/)
 - [기존 연구 및 제3자 구성요소 출처](final_2026/THIRD_PARTY.md)
 
-최종 개발 장면 비교에서 FN·IDF1·HOTA는 개선되었지만 FP·IDSW·Frag와 실행 비용은 증가했습니다. 원 논문의 YOLOX benchmark 재현 또는 모든 지표의 우월성을 주장하지 않습니다. 모델 가중치·전체 데이터는 별도 원본 assets가 필요합니다. 보고서는 private HWP 양식과의 정확한 일치를 확인하지 않은 검토본이며 eClass 제출은 별도입니다.
+최종 개발 장면 비교에서 FN·IDF1·HOTA는 개선되었지만 FP·IDSW·Frag와 실행 비용은 증가했습니다. 원 논문의 YOLOX benchmark 재현 또는 모든 지표의 우월성을 주장하지 않습니다. 모델 가중치·전체 데이터는 별도 원본 assets가 필요합니다. 교수 제공 HWP와 예시의 구조에 맞춘 16쪽 보고서를 제공합니다. 레거시 글꼴은 설치된 Hancom 글꼴로 대체하였으며, 자세한 적용 범위는 report/TEMPLATE_ADAPTATION_NOTES.md에 기록했습니다. eClass 제출은 별도입니다.
 
 ## 초기 ByteTrack 통제 실험
 

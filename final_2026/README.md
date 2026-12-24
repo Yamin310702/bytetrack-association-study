@@ -27,4 +27,4 @@ Generative AI assisted code development, documentation and checking. The project
 
 ## Final report
 
-The Korean report and editable Word file are in `report/`. Review the submission-status note: exact matching to the private course HWP template has not been verified.
+The preferred course-format Korean report and editable Word file are `report/20233523_YaminMyatAung_CV_Final_Report_TEMPLATE.pdf` and `.docx`. They follow the supplied template/example structure, with documented legacy-font substitutions and full-width technical exhibits. The earlier `_REVIEW` draft is retained as an archive. See the report submission note and `TEMPLATE_ADAPTATION_NOTES.md`.
