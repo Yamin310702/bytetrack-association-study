@@ -1,6 +1,6 @@
 # Current report and submission status
 
-Use `20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.pdf` and its editable `.docx`. This 16-page Korean revision follows the supplied course format and adds the project's starting point, documented research difficulties, final achievements and remaining limitations, and realistic future work. The earlier `_REVIEW` and `_TEMPLATE` files are archived versions.
+Use `20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.pdf` and its editable `.docx`. This 16-page Korean revision follows the supplied course format and adds the project's starting point, documented research difficulties, final achievements and remaining limitations, and realistic future work. The earlier `_REVIEW` and `_TEMPLATE` files are in [archive/report_drafts](../../archive/report_drafts/).
 
 Self-reference [13] has been removed from this current report; all twelve external references and the required GitHub link remain. Measured numerical table values are unchanged. A brief truthful AI-assistance acknowledgement remains. See EDITORIAL_CHANGE_LOG.md.
 

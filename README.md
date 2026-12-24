@@ -1,94 +1,41 @@
-# ByteTrack Association Study
+# Combined V138 — Final Computer Vision Project
 
-## 최종 프로젝트 보고서와 구현 (2026-12-24)
+가림 이후 같은 사람의 ID를 유지하기 위한 모듈형 추적 시스템입니다. 사전학습 YOLOv8n·OSNet에 자체 Kalman/매칭/생명주기, 공유 특징 Motion MLP와 학습 기반 ID 재연결을 결합했습니다.
 
-최종 **Combined V138**의 코드, 학습/분석 소스, 실행 노트북과 검증 결과는 **[final_2026](final_2026/README.md)** 에 정리했습니다.
+## 교수님 검토 순서 / Start here
 
-- [한국어 최종보고서 PDF](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.pdf) / [편집 가능한 Word](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.docx)
-- [모듈 및 학습 코드 안내](final_2026/SOURCE_MAP.md)
-- [동일 YOLO 검출의 공식 ByteTrack 비교 노트북](final_2026/notebooks/V138_Public_Weights_MOT17_Kaggle_T4.ipynb)
-- [검증된 결과와 프로토콜](final_2026/verified_results/)
-- [기존 연구 및 제3자 구성요소 출처](final_2026/THIRD_PARTY.md)
+| 확인할 내용 | 바로가기 |
+|---|---|
+| **최종 보고서** | [PDF](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.pdf) · [편집 가능한 Word](final_2026/report/20233523_YaminMyatAung_CV_Final_Report_STUDENT_FINAL.docx) |
+| **최종 모델 코드** | [읽기 가능한 Python 코드](final_2026/portable_assets/code/) · [작은 code-only ZIP](final_2026/code_only/V138_Final_Code_Only.zip?raw=true) · [파일별 설명](final_2026/SOURCE_MAP.md) |
+| **필수 가중치** | [23개 checkpoint 다운로드, 38 MiB](https://raw.githubusercontent.com/Yamin310702/bytetrack-association-study/main/final_2026/weights/V138_Required_Weights.zip) · [SHA256](final_2026/weights/WEIGHTS_SHA256.json) |
+| **실행 방법** | [쉬운 단계별 안내](final_2026/public_run/README.md) · [Kaggle T4 notebook](final_2026/notebooks/V138_Public_Weights_MOT17_Kaggle_T4.ipynb) |
+| **검증된 결과** | [공식 ByteTrack 비교](final_2026/verified_results/official_comparison/) · [전체 표와 검증 기록](final_2026/verified_results/) |
+| **중요 개발 과정** | [5단계 개발 요약과 학습 코드](final_2026/DEVELOPMENT.md) · [기존 연구 및 출처](final_2026/THIRD_PARTY.md) |
 
-최종 개발 장면 비교에서 FN·IDF1·HOTA는 개선되었지만 FP·IDSW·Frag와 실행 비용은 증가했습니다. 원 논문의 YOLOX benchmark 재현 또는 모든 지표의 우월성을 주장하지 않습니다. 필요한 가중치는 아래 링크에서 제공하며, 영상과 GT는 공식 MOT17 데이터에서 준비합니다. 교수 제공 HWP와 예시의 구조에 맞춘 16쪽 보고서를 제공합니다. 레거시 글꼴은 설치된 Hancom 글꼴로 대체하였으며, 자세한 적용 범위는 report/TEMPLATE_ADAPTATION_NOTES.md에 기록했습니다. eClass 제출은 별도입니다.
+## 실행 요약
 
-## Easy run and required downloads
+1. [공식 MOT17](https://motchallenge.net/data/MOT17/)에서 training scenes **04-FRCNN, 05-FRCNN, 11-FRCNN**의 이미지·GT·seqinfo.ini를 준비합니다.
+2. Kaggle에 데이터를 private input으로 연결하고, 위 public-input notebook을 import합니다.
+3. Internet과 T4 세션을 켜고 위에서부터 실행합니다. 코드·가중치는 자동 다운로드되며 hash를 검사합니다. 한 T4만 사용합니다.
+4. 결과 ZIP을 Kaggle Output에서 다운로드합니다. 자세한 경로 설정은 실행 안내를 참고하세요.
 
-1. [Download the required frozen weights (38 MiB)](https://raw.githubusercontent.com/Yamin310702/bytetrack-association-study/main/final_2026/weights/V138_Required_Weights.zip).
-2. Obtain images and GT from the [official MOT17 dataset page](https://motchallenge.net/data/MOT17/): training scenes **MOT17-04-FRCNN, MOT17-05-FRCNN, MOT17-11-FRCNN**.
-3. Import the [public-input Kaggle notebook](final_2026/notebooks/V138_Public_Weights_MOT17_Kaggle_T4.ipynb), attach MOT17 as a private input, enable Internet and a T4 session, then run top to bottom. The notebook downloads the code/weights automatically, verifies hashes, and exports the results ZIP.
+## 핵심 결과와 한계
 
-[Detailed step-by-step instructions](final_2026/public_run/README.md) · [Code-only ZIP](final_2026/code_only/V138_Final_Code_Only.zip?raw=true) · [Weight checksums](final_2026/weights/WEIGHTS_SHA256.json).
+동일 YOLO 검출, MOT17 개발 장면 3개, 2,787프레임, 사전 지정 대표 seed 20261203의 비교입니다.
 
-Only the required 23 checkpoint files are included. No MOT17 images/GT are published in this repository. The new notebook does not require the former private V138 asset ZIPs. Older notebooks retain their original inputs; use the public-input notebook above for these downloads. A new T4 execution is required to obtain new accuracy/runtime measurements.
+| 지표 | Official ByteTrack | Combined V138 |
+|---|---:|---:|
+| FN ↓ | 28,557 | 24,519 |
+| FP ↓ | 2,579 | 4,299 |
+| IDSW ↓ | 127 | 132 |
+| Frag ↓ | 299 | 496 |
+| IDF1 ↑ | 59.164 | 64.914 |
+| HOTA ↑ | 46.999 | 52.066 |
+| 전체 처리 시간, ms/frame ↓ | 29.540 | 122.641 |
 
-## 초기 ByteTrack 통제 실험
+FN·IDF1·HOTA는 개선되었지만 ID 오류와 비용은 증가했습니다. 개발 장면 결과이며 독립 검증이나 원 논문의 YOLOX benchmark 재현은 아닙니다. 자원 값은 같은 T4 세션의 네 paired repeats 평균입니다. 새 public-input notebook은 설정·hash 검사를 확인했으며 새 전체 T4 run은 아직 수행하지 않았습니다. 기록된 결과는 이전 검증 실행에서 나온 값입니다.
 
-아래 내용은 최종 V138과 구분되는 초기 YOLOX 기반 재현·분석 기록입니다.
+## 이전 기록
 
-공식 YOLOX + ByteTrack 구현을 이용한 **저신뢰도 2차 연관 단계의 통제 비교**입니다. 컴퓨터비전 수업의 재현·분석 프로젝트이며 새로운 추적 알고리즘을 제안한 결과는 아닙니다.
-
-English: Reproduction and controlled ablation of ByteTrack's low-confidence association, using identical cached YOLOX detections.
-
-## 연구 질문
-
-동일한 검출 결과와 추적 설정에서 저신뢰도 2차 연관을 사용하면, 보행자의 ID 유지와 미검출·오탐지에 어떤 변화가 나타나는가?
-
-## 완료한 실험
-
-- 원 저자들의 YOLOX-X ablation 체크포인트와 BYTETracker 실행.
-- MOT17의 고유 장면 7개, 문서화한 half-validation 구간 **2,652 프레임** 평가.
-- Full ByteTrack과 high-confidence-only 변형에 **같은 검출 캐시** 입력.
-- High-only는 저신뢰도 후보 마스크만 비우고 다른 설정은 유지.
-- 문서화한 추론 래퍼와 TrackEval을 통한 평가.
-
-High-only는 **SORT 전체 구현이 아닌 ByteTrack ablation**입니다. 데이터셋의 FRCNN 접미사는 장면 복제본 이름이며, 본 실험의 검출기는 YOLOX입니다.
-
-## 전체 결과
-
-| 지표 | High-only | Full ByteTrack | Full − High-only |
-|---|---:|---:|---:|
-| MOTA | 76.83 | 77.93 | +1.09 pp |
-| IDF1 | 77.59 | 79.97 | +2.38 pp |
-| HOTA | 66.46 | 67.94 | +1.49 pp |
-| ID switches | 196 | 173 | −23 |
-| False positives | 1,697 | 2,633 | +936 |
-| False negatives | 10,591 | 9,090 | −1,501 |
-
-차이는 반올림 전 수치로 계산합니다. 원본 수치와 장면별 결과는 [comparison.csv](results/comparison.csv), 변화량은 [full_minus_high_only.csv](results/full_minus_high_only.csv)에 있습니다.
-
-전체 추적 성능과 미검출은 개선되지만 오탐지는 증가했습니다. 모든 장면에서 같은 이득을 얻지는 않았습니다. 이 표는 본 프로젝트의 측정값이며 원 논문의 표를 옮긴 값이 아닙니다.
-
-## Colab 실행 순서
-
-각 노트북을 Google Colab의 **File → Upload notebook**으로 열고 위에서부터 실행하세요. 노트북의 설치·체크포인트·데이터 준비 셀을 포함해 실행합니다.
-
-| 순서 | 노트북 | 목적 | 환경 |
-|---|---|---|---|
-| 1 | [First Run](notebooks/ByteTrack_Official_First_Run_Colab.ipynb) | 공식 코드의 짧은 영상 실행 확인 | GPU |
-| 2 | [MOT17 Half-validation](notebooks/ByteTrack_Official_MOT17_HalfVal_Colab.ipynb) | baseline 평가. 전체 평가 시 ALL_SEQUENCES=True | GPU |
-| 3 | [Controlled Comparison](notebooks/ByteTrack_Official_Controlled_Comparison_Colab.ipynb) | 동일 검출 캐시로 Full/High-only 비교 | GPU |
-| 4 | [Visual Examples](notebooks/ByteTrack_Visual_Examples_Colab.ipynb) | 저장한 결과를 영상으로 검토 | CPU |
-| 5 | [Identity Change](notebooks/ByteTrack_Identity_Change_Example_Colab.ipynb) | G32의 ID 연속성 사례 검토 | CPU |
-
-Colab 바로 열기: [Baseline 평가](https://colab.research.google.com/github/Yamin310702/bytetrack-association-study/blob/main/notebooks/ByteTrack_Official_MOT17_HalfVal_Colab.ipynb) · [통제 비교](https://colab.research.google.com/github/Yamin310702/bytetrack-association-study/blob/main/notebooks/ByteTrack_Official_Controlled_Comparison_Colab.ipynb)
-
-처음 세 단계는 pretrained detector를 사용하며 새 학습은 필요하지 않습니다. 공식 MOT17 이미지 ZIP은 약 5.5 GB입니다. 결과 ZIP은 각 단계에서 내려받아 보관하며, 시각화 단계에는 3단계의 결과 ZIP이 필요합니다. GPU 제공 여부와 실행 시간은 Colab 세션에 따라 달라집니다.
-
-## 재현 및 해석 자료
-
-- [실험 조건과 재현 절차](docs/reproducibility.md)
-- [시각 사례와 해석 한계](docs/visual_examples.md): [회복 영상](assets/recovery/comparison.mp4) · [ID 변화 영상](assets/identity_change/comparison.mp4)
-- [향후 개선 계획](docs/future_work.md)
-- [결과 파일의 출처](results/PROVENANCE.md)
-- [원 코드와 제3자 자료의 출처](ACKNOWLEDGMENTS.md)
-
-선택한 비교 영상 2개와 키프레임 4개를 `assets/`에 제공합니다. 전체 원 데이터, 정답 주석 파일, 모델 가중치, 전체 원본 영상, 전체 결과 ZIP은 포함하지 않습니다.
-
-
-## 참고자료
-
-- Yifu Zhang et al. *ByteTrack: Multi-Object Tracking by Associating Every Detection Box*. ECCV 2022. [Paper](https://arxiv.org/abs/2110.06864), [official code](https://github.com/FoundationVision/ByteTrack).
-- [MOT17 dataset](https://motchallenge.net/data/MOT17/).
-- [TrackEval evaluator](https://github.com/JonathonLuiten/TrackEval).
-
+오래된 실험·학습 snapshot·발표 전 보고서는 [archive/](archive/README.md)에 모았습니다. 최종 모델을 실행할 때에는 필요하지 않습니다. 원본 기록과 Git 이력은 보존했습니다.

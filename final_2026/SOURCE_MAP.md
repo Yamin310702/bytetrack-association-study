@@ -15,7 +15,7 @@
 
 ## Backpropagation training and negative results
 
-Historical student source is preserved under `historical_workspace/output/research/`:
+Original training source is preserved under [`archive/research_history/historical_workspace/output/research/`](../archive/research_history/historical_workspace/output/research/). See the [short development guide](DEVELOPMENT.md).
 
 - `shared_feature_joint_v82/train82.py`: AdamW, joint detector/motion gradients, fixed epoch2, layer-gradient audit.
 - `learned_relink_v95/train95.py`, `model95.py`: candidate/no-match losses and source-scene folds.
