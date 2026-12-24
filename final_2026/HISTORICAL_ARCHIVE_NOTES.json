@@ -1,0 +1,11 @@
+{
+  "unfinished_snapshots_preserved_as_text": [
+    {
+      "original": "historical_workspace/output/research/separate_identity_continuity_v135/analyse135.py",
+      "preserved_as": "historical_workspace/output/research/separate_identity_continuity_v135/analyse135.py.txt",
+      "line": 38,
+      "reason": "closing parenthesis ')' does not match opening parenthesis '['"
+    }
+  ],
+  "portable_runtime_syntax_valid": true
+}

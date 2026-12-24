@@ -1,0 +1,22 @@
+from pathlib import Path
+import sys,json,datetime
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parent;OUT=HERE/'results';OUT.mkdir(exist_ok=True);V74=ROOT/'safe_recovery_enrichment_v74';V73=ROOT/'learned_safe_recovery_v73'
+sys.path.insert(0,str(V74))
+import common as c
+sys.path.insert(0,str(HERE))
+save=c.save;write=c.write;sha=c.sha;module=c.module
+DEADLINE='2026-12-15T09:00:00+00:00'
+def read(path):
+ import csv
+ with path.open() as h:return list(csv.DictReader(h))
+def time_check():
+ if datetime.datetime.now(datetime.timezone.utc)>=datetime.datetime.fromisoformat(DEADLINE):raise TimeoutError('Preregistered stop date reached; keep incomplete/no-clear-benefit work as future work.')
+def freeze():
+ p=c.verify();d=dict(task='ONE no-training translation-only camera compensation experiment before original IoU gates',stop_date_KST='2026-12-15 18:00 Asia/Seoul',stop_date_UTC=DEADLINE,early_stop='Single predefined validation pass. If neither quality setting meets all clear-benefit conditions,stop now as future work; no09/13run,no extra settings/epochs. Hard deadline takes precedence.',training=False,V67_access=False,selection_scenes=p['train_scenes'],comparison_scenes=p['comparison_scenes'],seeds=p['seeds'],settings=[dict(name='gmc_q050',minimum_inlier_fraction=.50),dict(name='gmc_q070',minimum_inlier_fraction=.70)],registration='GT-free adjacent images,resize maxwidth960. Exclude previous/current cachedpersondetections(score>=.1) with10originalpixel padding. FreshGFTT1000,.01,minDistance8. LK21window,3levels,forwardbackward<1resizedpixel. Partial-affine RANSAC3resizedpixels,max2000,confidence.99,refine10. Use MEDIAN translation of inlier flows only,not affine warp. Require>=30tracks and>=30inliers,scale.97–1.03,rotation<=3deg,translation<=.08image-diagonal; quality thresholds.50/.70 are only candidates. Failure→identity. No GT masks.',integration='Translate KFcentre x[:2] by accepted adjacent-frame camera delta BEFORE predict/IoU; widths,heights,velocities,covariance unchanged by pure translation. Run from sequence start so velocity learns residual object motion rather than adding full elapsed camera flow twice to an already predictedbox. Original KFpredict/update,Q/R,gates.30/.50,lowfloor.10,high.60,K4,lifecycle,scorer,OSNet,E4cache unchanged. No detection/history/GT coordinate warp. Camera uncertainty is not propagated; translation-only approximation acknowledged.',measurement='Native FN/FP/IDSW/Frag/IDF1/HOTA on04/05/11suffix with prefixstatecarried. Actualstage pair audit: confirmedsource recent2owners+gallery agree;tentative lastowner+gallery agree. Uniqueconservative GTowner target. IoUrejection=trueeligibleedgesblocked/trueeligibleedges; also per-source stagequery allcorrectcandidatesblocked. Falsecandidates=knownwrong-person edges admitted byIoU BEFOREassignment,distinct from outputFP. Unknownedges andknownlabelcoverage reported. Different trajectories,not same-state causal edge comparison.',clear_benefit='Mean combined FN across3seeds at least1%relativelower thanV71. EveryseedIDSW<=itsV71. MeanFP,Frag nothigher;meanIDF1,HOTA notlower. Seed-pooled knownfalse-admitted-edge rate nothigher and knownlabelcoverage notlower bymore than1percentagepoint. Allmusthold. This is predeclared descriptive acceptance,not significance proof.',selection='EvaluateV71 andbothsettings on04/05/11only. Among eligible settings choose lowestmeanFN,thenlowestmeanIDSW,thenhighestmeanIDF1,thenq.70. Persist selectedsetting BEFOREreading09/13metrics. Ifnone eligible,stop asfuturework. Never choose bestseed/scene.',comparison='Onlyifvalidationpasses: selectedsettingvsV71 on09/13 as reused/inspiration-contaminated DEVELOPMENT comparison,never independenttest. No retuning. Apply same acceptance rule for reportedconsistency; ifnotclearlybetter,leavefuturework.',deferred=['adaptive motion-appearance fusion','Mahalanobis gate'],source_plan_sha256=sha(c.OUT/'plan.json'),code={f.name:sha(f) for f in HERE.glob('*.py') if f.name not in ['run.py','report.py','verify.py']})
+ if (OUT/'plan.json').exists():assert json.loads((OUT/'plan.json').read_text())==d
+ else:save(OUT/'plan.json',d);save(OUT/'freeze_lock.json',dict(sha256=sha(OUT/'plan.json'),before_registration_replay_and_validation_selection=True))
+ return p
+def verify():
+ p=c.verify();d=json.loads((OUT/'plan.json').read_text());assert sha(OUT/'plan.json')==json.loads((OUT/'freeze_lock.json').read_text())['sha256'] and sha(c.OUT/'plan.json')==d['source_plan_sha256']
+ for f,h in d['code'].items():assert sha(HERE/f)==h
+ return p

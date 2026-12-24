@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.onnx
+*.zip
+.env
+.kaggle/
+V138_T4_assets/
+data/

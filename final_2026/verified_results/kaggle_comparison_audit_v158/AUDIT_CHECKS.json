@@ -1,0 +1,41 @@
+{
+  "source": "/Users/yaminmyataung/Downloads/V138_Kaggle_Official_T4_20261223_213642",
+  "audited_utc": "2026-12-23T22:27:56.927543+00:00",
+  "no_new_GPU_execution": true,
+  "uploaded_results_read_only": true,
+  "comparison_core_files_unchanged": 17,
+  "addon_hashes_verified": 21,
+  "prediction_file_hashes_verified": 36,
+  "canonical_detection_cache_hashes_recomputed": [
+    {
+      "scene": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "canonical_hash_recomputed": true
+    },
+    {
+      "scene": "MOT17-05-FRCNN",
+      "frames": 837,
+      "canonical_hash_recomputed": true
+    },
+    {
+      "scene": "MOT17-11-FRCNN",
+      "frames": 900,
+      "canonical_hash_recomputed": true
+    }
+  ],
+  "full_reference_frames": 2787,
+  "Combined_reference_frame_seed_checks": 8361,
+  "paired_repeats": 4,
+  "performance_passes": 8,
+  "performance_frames_total": 22296,
+  "timed_frames_per_pass": 2757,
+  "same_physical_T4_all_9_processes": true,
+  "exact_own_reference_output_hashes_all_passes": true,
+  "native_metrics_consistent_all_passes": true,
+  "CLEAR_TP_and_IDSW_counts_recomputed": true,
+  "IDF1_formula_checked": true,
+  "paired_position_errors_recomputed_from_centers": true,
+  "chronological_balanced_order_checked": true,
+  "full_HOTA_engine_not_reexecuted_locally": true,
+  "GT_only_after_prediction_lock_recorded": true
+}

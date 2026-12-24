@@ -1,0 +1,65 @@
+import common as c
+import csv,json,statistics,os,html
+os.environ['MPLCONFIGDIR']=str(c.HERE/'.mplconfig');os.environ['XDG_CACHE_HOME']=str(c.HERE/'.cache')
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+def main():
+ plan=c.prepare();phase='validation_development_half';raw=list(csv.DictReader((c.OUT/'tracking'/phase/'metrics.csv').open()));keys=['IDF1','HOTA','FP','FN','IDSW','Frag'];arms=['original','V50','shared','separate'];means=[]
+ for scene in ['COMBINED_SEQ','MOT17-09-FRCNN','MOT17-13-FRCNN']:
+  for arm in arms:
+   rr=[r for r in raw if r['sequence']==scene and r['variant'].startswith(arm+'_s')];assert len(rr)==3;means.append(dict(sequence=scene,arm=arm,seeds=3,**{k:statistics.mean(float(r[k]) for r in rr) for k in keys}))
+ context=[]
+ for arm in arms:
+  rr=[r for r in raw if r['sequence']=='COMBINED_SEQ' and r['variant'].startswith(arm+'_s')];tp=sum(int(r['TP']) for r in rr);fn=sum(int(r['FN']) for r in rr);sw=sum(int(r['IDSW']) for r in rr);context.append(dict(arm=arm,mean_TP=tp/3,matched_recall_pct=100*tp/(tp+fn),IDSW_per_1000_TP=1000*sw/tp,pooled_repeated_seed_counts=True))
+ c.write(c.OUT/'recall_context.csv',context)
+ c.write(c.OUT/'means.csv',means);summaries=[json.loads(f.read_text()) for f in (c.OUT/'models').glob('*/s*/summary.json')];c.save(c.OUT/'training_summaries.json',summaries);deltas=[]
+ for r in raw:
+  for arm in plan['arms']:
+   if not r['variant'].startswith(arm+'_s'):continue
+   seed=r['variant'].rsplit('_s',1)[1];base=next(q for q in raw if q['sequence']==r['sequence'] and q['variant']=='V50_s'+seed);deltas.append(dict(sequence=r['sequence'],arm=arm,seed=seed,**{k:float(r[k])-float(base[k]) for k in keys}))
+ c.write(c.OUT/'paired_deltas.csv',deltas)
+ checks=json.loads((c.OUT/'inference_checks.json').read_text());checks.update(calibration_models_trained=6,base_heads_frozen_all=all(r['base_weights_unchanged'] and r['base_gradients_none'] for r in summaries),trainable_parameter_counts=sorted(set(r['trainable_parameters'] for r in summaries)),calibration_gradients_all_nonzero=all(all(v>0 for v in r['gradient_max'].values()) for r in summaries),train_queries=15147,train_no_match_queries=46,validation_queries=1987,validation_no_match_queries=8,scalers_fixed=True,unit_tests=3,independent_test=False,probability_calibration_claim=False)
+ c.save(c.OUT/'checks.json',checks)
+ combined=[r for r in means if r['sequence']=='COMBINED_SEQ'];fig,axes=plt.subplots(2,3,figsize=(13,7));labels=['Original V31','V50 fusion','Shared scale','Separate scales'];colors=['#7c879c','#b39786','#5d9a9b','#5966bb']
+ for ax,key in zip(axes.flat,keys):
+  vals=[r[key] for r in combined];bars=ax.bar(range(4),vals,color=colors)
+  for b,v in zip(bars,vals):ax.text(b.get_x()+b.get_width()/2,v+max(vals)*.018,f'{v:.3f}' if key in ['IDF1','HOTA'] else f'{v:.1f}',ha='center',fontsize=8)
+  ax.set_xticks(range(4),labels,rotation=20,ha='right');ax.set_ylim(0,max(vals)*1.2);ax.set_title(key+(' (higher is better)' if key in ['IDF1','HOTA'] else ' (lower is better)'))
+ fig.suptitle('Calibration-only test: 09 + 13 validation, mean over 3 frozen base seeds');fig.tight_layout();fig.savefig(c.OUT/'comparison.png',dpi=160);plt.close(fig)
+ fig,axes=plt.subplots(1,2,figsize=(11,4))
+ for ax,arm in zip(axes,plan['arms']):
+  for seed in plan['seeds']:
+   rr=list(csv.DictReader((c.OUT/'models'/arm/f's{seed}'/'steps.csv').open()));ax.plot([int(r['step']) for r in rr],[float(r['macro_CE']) for r in rr],label=str(seed))
+  ax.set_title(arm+' validation macro CE');ax.set_xlabel('Full-batch calibration step');ax.legend(fontsize=8)
+ fig.tight_layout();fig.savefig(c.OUT/'learning_curves.png',dpi=160);plt.close(fig)
+ diagnostics=list(csv.DictReader((c.OUT/'query_diagnostics.csv').open())) if (c.OUT/'query_diagnostics.csv').exists() else [];cases=list(csv.DictReader((c.OUT/'same_feature_cases.csv').open())) if (c.OUT/'same_feature_cases.csv').exists() else []
+ casecounts={arm:sum(r['local_edge_veto']=='True' for r in cases if r['arm']==arm) for arm in plan['arms']}
+ summary=dict(methods=combined,calibration_values=[dict(seed=r['seed'],arm=r['arm'],best_step=r['best_step'],**{k:r['best_validation'][k] for k in ['T_motion','T_appearance','bias','macro_CE']}) for r in summaries],same_feature_local_veto_counts=casecounts,same_feature_events=6,unique_same_feature_situations=3,not_independent_test=True,probability_calibration_claim=False);c.save(c.OUT/'summary.json',summary)
+ def table(rr):return '<table><tr><th>Model</th>'+''.join('<th>'+k+'</th>' for k in keys)+'</tr>'+''.join('<tr><td>'+r['arm']+'</td>'+''.join('<td>'+f'{r[k]:,.3f}'+'</td>' for k in keys)+'</tr>' for r in rr)+'</table>'
+ body='''<h1>Calibrated Motion–Appearance Fusion</h1><p>2026-12-11 • V50 hard-example model ၏ neural heads နှင့် gate ကို freeze ထားပြီး association scores ကို ချိန်ညှိသော parameters ၂ခု/၃ခုသာ train လုပ်ထားသည်။</p><h2>၁။ ဘာပြဿနာကို စမ်းသလဲ?</h2><p>ယခင် audit ၏ clean cross-person case အချို့တွင် motion score ပမာဏကြီးပြီး appearance ၏ negative evidence ကို ကျော်သွားသည်။ Alpha တစ်ခုတည်းသည် score magnitudes မတူခြင်းကို အပြည့်အဝမဖြေရှင်းနိုင်ပါ။ ယခုမှာ head-specific scale adjustment က global scale adjustment ထက် အကျိုးရှိသလား စမ်းသည်။</p><h2>၂။ Model equation</h2><p>m′ = m / T_motion; a′ = a / T_appearance<br>s = αm′ + (1−α)a′ + b<br>reward = s − n</p><p>m သည် frozen motion head score၊ a သည် frozen appearance head score၊ α သည် frozen sigmoid gate၊ n သည် frozen no-match score ဖြစ်သည်။ Temperature ကြီးလျှင် score ၏ magnitude ကို လျှော့ပေးပြီး temperature သေးလျှင် magnitude ကို ချဲ့ပေးသည်။ Negative score ကိုလည်း ထိုနည်းတူ ပြောင်းပေးသည်။</p><ul><li><b>V50 reference:</b> T_motion=T_appearance=1, b=0။</li><li><b>Shared:</b> T_motion=T_appearance=T တစ်ခုတည်းနှင့် bias b ကို train — parameters၂ခု။ Head scales အချိုးကို မပြောင်းပါ။</li><li><b>Separate:</b> T_motion၊ T_appearance နှင့် b ကို train — parameters၃ခု။ Head နှစ်ခု၏ relative effect ကိုပါ ပြောင်းနိုင်သည်။</li></ul><p>T=exp(log_T) ဖြစ်သဖြင့် positive ဖြစ်သည်။ T ကို[0.1,10]၊ b ကို[−5,5]အတွင်း project လုပ်သည်။ T=1,b=0 အစမှာ V50 outputs နှင့် bit-exact တူကြောင်း full replay၆ခုဖြင့် စစ်ထားသည်။</p><h2>၃။ ဘာတွေ train သလဲ?</h2><p>V50 ၏ neural parameters596ခု၊ α gate၊ no-match head၊ detector၊ OSNet၊ scaler၊ Kalman၊ candidate gate၊ Hungarian၊ lifecycle မပြောင်းပါ။ Backpropagation သည် calibration scalars၂ခု/၃ခုသို့သာ ရောက်သည်။ ဤသည် association-score calibration ဖြစ်ပြီး same-person probabilities က statistical calibration ကောင်းပြီဟု မဆိုလိုပါ။</p><p>Training scenes04/05/11 ၏ မူလ first halves မှ queries15,023ခုနှင့် verified hard contexts124ခု၊ စုစုပေါင်း15,147ခု သုံးသည်။ Verified no-match46ခု ရှိသည်။ Frozen head logits ကို တစ်ကြိမ်တွက်ပြီး cache လုပ်သဖြင့် neural heads ပြောင်းခြင်း မရှိပါ။</p><p>Train objective = 0.5 mean positive listwise CE + 0.5 mean no-match listwise CE + 0.0001 parameter penalty ဖြစ်သည်။ Train class weights သည် train labels မှသာ လာသည်။ Full-batch Adam lr0.02၊ steps200၊ threshold sweep မလုပ်ပါ။ Shared နှင့် separate နှစ်မျိုးလုံး objective၊ data၊ steps တူသည်။</p><p>Checkpoint ကို reused development validation09/13 ၏ macro CE အနည်းဆုံးဖြင့် ရွေးသည်။ Step0 လည်း ပါသည်။ Tracking metrics ဖြင့် step မရွေးပါ။ Validation no-match8ခုသာ ရှိခြင်းက selection limitation ဖြစ်သည်။</p><h2>၄။ သင်ယူထားသော parameters</h2><table><tr><th>Arm / base seed</th><th>Best step</th><th>T_motion</th><th>T_appearance</th><th>bias</th><th>Val macro CE</th></tr>'''
+ for r in sorted(summaries,key=lambda r:(r['arm'],r['seed'])):
+  v=r['best_validation'];body+='<tr><td>'+r['arm']+' / '+str(r['seed'])+'</td><td>'+str(r['best_step'])+'</td>'+''.join('<td>'+f'{v[k]:.4f}'+'</td>' for k in ['T_motion','T_appearance','bias','macro_CE'])+'</tr>'
+ body+='</table><img src="learning_curves.png" alt="Calibration learning curves"><h2>၅။ Full tracking ရလဒ်</h2><p>Validation frames636ခုကို actual closed-loop tracker ဖြင့် ပြန်မောင်းထားသည်။ Candidate decisions ပြောင်းလျှင် နောက် frames ၏ track states/gallery လည်း ပြောင်းနိုင်သည်။ IDF1/HOTA ကို frame chunks ၏ ရိုးရိုးပျမ်းမျှဖြင့် မတွက်ပါ။ TrackEval combine_sequences ပြီးမှ seed mean တွက်သည်။ Counts တွင် ဒဿမများ ပါသည်မှာ seeds၃ခု၏ ပျမ်းမျှဖြစ်သောကြောင့် ဖြစ်သည်။</p>'
+ for scene in ['COMBINED_SEQ','MOT17-09-FRCNN','MOT17-13-FRCNN']:body+='<h3>'+scene+'</h3>'+table([r for r in means if r['sequence']==scene])
+ body+='<img src="comparison.png" alt="All metric comparison"><h2>၆။ V50 နှင့် ကွာခြားချက်</h2>'
+ base=next(r for r in combined if r['arm']=='V50')
+ for arm in plan['arms']:
+  r=next(r for r in combined if r['arm']==arm);body+='<p>'+arm+' − V50: '+', '.join(k+' '+f'{r[k]-base[k]:+.3f}' for k in keys)+'.</p>'
+ body+='<h2>၇။ ယခင် wrong-person cases ၏ same-feature diagnostic</h2>'
+ for arm in plan['arms']:body+='<p>'+arm+': '+str(casecounts[arm])+'/6 event scores ကို ≤0 ဖြစ်စေသည်။</p>'
+ body+='''<p>ယခင်ရွေးထားသော events၆ခုသည် unique situations၃ခုသာ ဖြစ်သည်။ ဤကိန်းဂဏန်းက တူညီသော feature vectors ၏ numerical scores ကိုသာ စစ်သည်။ Actual tracking တွင် IDSW၆ခု ပြေလည်ပြီဟု မဆိုလိုပါ။ Whole-video tracking ရလဒ်ကို အထက်ပါ metrics ဖြင့်သာ စစ်သည်။</p>'''
+ if diagnostics:
+  body+='<h2>၈။ Static query diagnostics</h2><table><tr><th>Model</th><th>No-match correct mean / 8</th><th>Gap-positive correct mean / 48</th></tr>'
+  for arm in ['V50','shared','separate']:
+   nr=[int(r['correct']) for r in diagnostics if r['arm']==arm and r['subset']=='no_match'];gr=[int(r['correct']) for r in diagnostics if r['arm']==arm and r['subset']=='gap_positive'];body+='<tr><td>'+arm+'</td><td>'+f'{statistics.mean(nr):.2f} / 8'+'</td><td>'+f'{statistics.mean(gr):.2f} / 48'+'</td></tr>'
+  body+='</table><p>Known labels ပါသော candidates ကိုသာ ယှဉ်ထားသည့် static queries ဖြစ်ပြီး true video accuracy မဟုတ်ပါ။ တူညီသော no-match8ခုကို checkpoint selection အတွက်ပါ သုံးထားသည်။</p>'
+ body+='<h2>၉။ လက်ရှိတွေ့ရှိချက်</h2><p>Separate calibration သည် V50 ထက် IDSW146.7→80.7၊ Frag169.7→141.0၊ FP1427.3→1164.0 လျော့စေသည်။ IDF1 50.363→51.402 နှင့် HOTA40.490→41.009 တိုးသည်။ သို့သော် FN2675.7→2758.3 တိုးသည်။ ရရှိသော matches လျော့သွားခြင်းကို ထည့်သွင်းစဉ်းစားရသည်။</p><p>Shared control သည် HOTA41.367 ဖြင့် separate41.009 ထက် မြင့်သော်လည်း IDSW126.7 ဖြစ်ပြီး separate80.7 ထက် များသည်။ ထို့ကြောင့် head-specific scales ကို ပြောင်းခြင်းက ID continuity အတွက် အကျိုးရှိသော်လည်း metric အားလုံးမှာ အကောင်းဆုံး မဟုတ်ပါ။ မူလ V31 သည် IDF154.453၊ HOTA43.154၊ FN2674.7၊ Frag129.0 ဖြစ်၍ overall reference ကို မကျော်သေးပါ။</p><p>Seed20261202 တွင် separate calibration ၏ IDF1/HOTA သည် V50 ထက် ကျသည်။ Mean improvement ကို seed တိုင်း တိုးတက်ခြင်းဟု မကောက်ရပါ။</p><h3>Matched detection context</h3><table><tr><th>Arm</th><th>Mean matched TP</th><th>Matched recall %</th><th>IDSW / 1000 TP</th></tr>'
+ for rr in context:body+='<tr><td>'+rr['arm']+'</td>'+''.join('<td>'+f'{rr[k]:.3f}'+'</td>' for k in ['mean_TP','matched_recall_pct','IDSW_per_1000_TP'])+'</tr>'
+ body+='</table><p>IDSW/1000TP သည် ဖော်ပြချက်အတွက် normalize လုပ်ထားသော rate ဖြစ်ပြီး recall လျော့ခြင်းနှင့် သီးခြား causal improvement ကို သက်သေမပြပါ။ CLEAR IDSW flags သည် full sequence continuity မှ လာပြီး frame chunks ဖြင့် ပြန်မတွက်ထားပါ။</p><p>နောက်စမ်းနိုင်သည့် ablation သည် bias b ကို0ထားပြီး temperatures သာ train လုပ်ခြင်း ဖြစ်သည်။ Scale adjustment နှင့် global acceptance shift ကို ပိုခွဲမြင်နိုင်မည်။ ယခု report တွင် အဆိုပါ ablation မလုပ်ထားပါ။</p>'
+ body+='''<h2>ကန့်သတ်ချက်နှင့် ဆုံးဖြတ်ရမည့်အချက်</h2><p>Loss ကျခြင်းတစ်ခုတည်းကို improvement ဟု မယူပါ။ Separate နှင့် shared တို့ကို IDF1၊ HOTA၊ FP၊ FN၊ IDSW၊ Frag အားလုံးနှင့် seed တစ်ခုချင်းကြည့်ရသည်။ Scene/seed အလိုက် အကျိုးကွာနိုင်ပြီး development results က generalization proof မဟုတ်ပါ။ ယခု validation ကို ယခင်အကြိမ်များစွာ သုံးထားပြီး independent test မဟုတ်ပါ။</p><p>Calibration model ကို V50 နှင့် နှိုင်းယှဉ်ခြင်းတွင် optimization၊ macro training objective၊ scale/bias adjustment ပေါင်းအကျိုး ပါသည်။ Separate-vs-shared က head-specific scale ၏ ထပ်တိုးအကျိုးကို စမ်းသော control ဖြစ်သည်။ Validation GT ကို gradient updates ထဲ မထည့်ထားပါ။</p>'''
+ body+='<h2>Checks</h2><pre>'+html.escape(json.dumps({k:v for k,v in checks.items() if k!='runs'},indent=2))+'</pre><p><a href="means.csv">All scene metrics</a> · <a href="paired_deltas.csv">Per-seed changes vs V50</a> · <a href="training_summaries.json">Calibration parameters and gradients</a> · <a href="same_feature_cases.csv">Same-feature counterfactuals</a> · <a href="query_diagnostics.csv">Static diagnostics</a> · <a href="plan.json">Locked plan</a></p>'
+ (c.OUT/'report_my.html').write_text('<!doctype html><html lang="my"><meta charset="utf-8"><title>Calibrated fusion study</title><style>body{max-width:1100px;margin:40px auto;padding:0 22px;font:17px/1.9 sans-serif;background:#f7f8fc;color:#263247}h1,h2,h3{color:#42518d}table{width:100%;border-collapse:collapse;background:white}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}img{width:100%;margin:16px 0}pre{font-size:13px}</style>'+body+'</html>')
+ print(json.dumps(summary,indent=2));print('REPORT COMPLETE',c.OUT/'report_my.html')
+if __name__=='__main__':main()

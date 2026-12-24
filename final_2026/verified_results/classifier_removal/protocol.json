@@ -1,0 +1,48 @@
+{
+  "device": "cuda",
+  "platform": "Kaggle",
+  "arms": [
+    "combined",
+    "no_classifier"
+  ],
+  "precision": "FP32",
+  "OSNet_max_batch": 64,
+  "scenes": [
+    "MOT17-04-FRCNN",
+    "MOT17-05-FRCNN",
+    "MOT17-11-FRCNN"
+  ],
+  "accuracy_seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "timing_seed": 20261203,
+  "repeats": 4,
+  "pair_order": [
+    [
+      "combined",
+      "no_classifier"
+    ],
+    [
+      "no_classifier",
+      "combined"
+    ],
+    [
+      "no_classifier",
+      "combined"
+    ],
+    [
+      "combined",
+      "no_classifier"
+    ]
+  ],
+  "warmup": 10,
+  "max_frames": 0,
+  "only_change": "Remove unused OSNet eval classifier after strict CPU load, before GPU transfer",
+  "visible_GPU_count": 1,
+  "CUDA_VISIBLE_DEVICES": "0",
+  "physical_GPU_UUID": "GPU-9b6d52a4-e3ed-3802-7a24-a9e211c4fc97",
+  "physical_GPU_index": 0,
+  "normalized_GPU_UUID": "9b6d52a4e3ed38027a24a9e211c4fc97"
+}

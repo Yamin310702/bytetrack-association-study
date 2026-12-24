@@ -1,0 +1,14 @@
+"""TRAIN-only descriptive cosine clue outside the allowed pool; not a deployed gate."""
+from pathlib import Path
+import json,collections,numpy as np
+H=Path(__file__).resolve().parent;ROOT=H.parent;OUT=H/'results';events=json.loads((ROOT/'expanded_handoffs_v100/results/real_handoff_evidence.json').read_text());mechanisms=json.loads((OUT/'training_handoff_mechanisms.json').read_text());lookup={(r['scene'],r['frame'],r['generator'],r['foreign_source'],r['det_index']):r for r in mechanisms};plan=json.loads((ROOT/'learned_relink_v95/results/data_plan.json').read_text());out=[]
+for scene in sorted({e['sequence'] for e in events}):
+ spec=next(r for r in plan['cache'] if r['scene']==scene)
+ with np.load(spec['path']) as z:off=z['offsets'].copy();vec=z['reid'].copy()
+ for e in [x for x in events if x['sequence']==scene]:
+  r=lookup[scene,e['frame'],e['generator'],e['source'],e['det_index']];correct=r['source_global_clean_detections']
+  if not correct:continue
+  refs=e['source_high_refs'];v=np.stack([vec[off[f-1]+k] for f,k in refs]).mean(0);v/=max(float(np.linalg.norm(v)),1e-12);f=e['frame'];scores=vec[off[f-1]:off[f]]@v;wrong=float(scores[e['det_index']]);true=[dict(det_index=k,cosine=float(scores[k])) for k in correct];best=max(true,key=lambda z:z['cosine']);out.append(dict(scene=scene,frame=f,generator=e['generator'],source_GT=e['memory_GT'],foreign_GT=e['current_GT'],foreign_det=e['det_index'],source_high_refs=refs,foreign_cosine=wrong,correct_cosines=true,best_correct_minus_foreign=best['cosine']-wrong,correct_beats_foreign=best['cosine']>wrong,global_top_det=int(scores.argmax()),global_top_is_correct=int(scores.argmax()) in correct))
+key=lambda r:(r['scene'],r['frame'],r['source_GT'],r['foreign_GT'],r['foreign_det']);keys={key(r) for r in out};summary=dict(records_with_global_clean_correct_box=len(out),unique_event_keys=len(keys),records_correct_cosine_beats_foreign=sum(r['correct_beats_foreign'] for r in out),records_global_cosine_top_is_correct=sum(r['global_top_is_correct'] for r in out),unique_keys_any_correct_beats_foreign=sum(any(r['correct_beats_foreign'] for r in out if key(r)==k) for k in keys),unique_keys_all_policies_correct_beats_foreign=sum(all(r['correct_beats_foreign'] for r in out if key(r)==k) for k in keys),scope='Fixed normalized mean of last2cachedhigh source descriptors; compare allcachedcurrentdetections, then offlineGTlabels fordescriptiveanalysis. GT-definedbestcorrectcomparison is an oracle diagnostic,notlearnedorGT-freeruntimepolicy. No threshold,no native tracking/no performanceclaim. Do not tune a gate from these few events.');(OUT/'appearance_clue_cases.json').write_text(json.dumps(out,indent=2));(OUT/'appearance_clue_summary.json').write_text(json.dumps(summary,indent=2));print(json.dumps(summary,indent=2))
+for k in sorted(keys):
+ rr=[r for r in out if key(r)==k];print(k,[(r['generator'],round(r['best_correct_minus_foreign'],4),r['global_top_is_correct']) for r in rr])

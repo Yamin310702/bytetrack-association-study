@@ -1,0 +1,40 @@
+import common135 as c
+import json,csv,pickle,collections
+import torch,numpy as np
+from model135 import load
+from model95 import load as loadbase
+def main():
+ p=c.verify();torch.set_num_threads(1);rr=list(csv.DictReader(open(c.OUT/'tracking/train/metrics.csv')));idx={(r['variant'],r['sequence']):r for r in rr};deltas=[];rules=[]
+ for mode in p['modes']:
+  for ref in list(p['references'])+(['continuity_only'] if mode=='split_targets' else []):
+   fail=[]
+   for seed in p['seeds']:
+    for seq in p['scenes']+['COMBINED_SEQ']:
+     a=idx[f'{ref}_s{seed}',seq];b=idx[f'{mode}_s{seed}',seq];d={k:float(b[k])-float(a[k]) for k in ['FN','FP','IDSW','IDF1','HOTA','Frag','IDTP']};deltas.append(dict(mode=mode,reference=ref,seed=seed,sequence=seq,**{'delta_'+k:v for k,v in d.items()}))
+     if d['FN']>0 or d['IDSW']>0 or d['IDF1']< -1e-9:fail.append(dict(seed=seed,sequence=seq,delta=d))
+   strict=next(r for r in deltas if r['mode']==mode and r['reference']==ref and r['seed']==p['primary_seed'] and r['sequence']=='COMBINED_SEQ')['delta_IDSW']<0;rules.append(dict(mode=mode,reference=ref,passes=not fail and strict,strict_primary_IDSW_lower=strict,failures=fail))
+ primary=[r for r in rules if r['mode']=='split_targets' and r['reference'] in p['references']];passes=all(r['passes'] for r in primary);c.write(c.OUT/'deltas.csv',deltas);c.save(c.OUT/'selection.json',dict(primary_mode='split_targets',passes_all_requested_comparators=passes,selected='split_targets' if passes else None,original_reference_retained=not passes,pairwise_rules=rules,not_independent_validation=True,no_new_settings_after_outcomes=True))
+ audit=pickle.load(open(c.AUDIT/'natural_audit.pkl','rb'));lookup={(r['scene'],r['frame'],r['new_ID'],r['old_ID']):r for r in audit if r['view']=='extended'};changes=[];scores=[];actioncounts=[]
+ for seq in p['scenes']:
+  logs={a:json.loads((c.OUT/'actions'/a/f'{seq}.json').read_text()) for a in ['copyinit']+p['modes']}
+  for seed in p['seeds']:
+   acts={a:{(x['frame'],x['new_ID'],x['old_ID']) for x in log['actions'] if x['seed']==seed} for a,log in logs.items()}
+   for mode in p['modes']:
+    count=collections.Counter(lookup[seq,*key]['category'] for key in acts[mode]);actioncounts.append(dict(mode=mode,seed=seed,scene=seq,categories=dict(count)))
+    for change,keys in [('added',acts[mode]-acts['copyinit']),('removed',acts['copyinit']-acts[mode])]:
+     for f,n,o in sorted(keys):a=lookup[seq,f,n,o];changes.append(dict(mode=mode,seed=seed,scene=seq,change=change,frame=f,new_ID=n,old_ID=o,category=a['category'],original_continuity_label=a['label'],long_gap=a['long_gap']))
+   base,_=loadbase(next(r['path'] for r in p['models'] if r['seed']==seed and r['scene']==seq));nets={mode:load(c.OUT/'models'/mode/f's{seed}'/f'{seq}.pt')[0] for mode in p['modes']}
+   for fr in c.data.records(seq):
+    if fr['frame']>p['train_end'][seq]:break
+    for q in fr['extended']:
+     if not q['candidates']:continue
+     x=torch.tensor(q['context']);s=torch.tensor(q['source'])
+     with torch.no_grad():sc,no=base(torch.tensor(q['pair'])[None],torch.tensor(q['query'])[None]);adv=sc.numpy()[0]-float(no[0])-p['biases'][str(seed)]
+     for mode,m in nets.items():
+      with torch.no_grad():identity=m.identity_logit(x).numpy();continuity=m.continuity_logit(x,s).numpy();z=m(x,s);fused=z.numpy();penalty=4*z.sigmoid().numpy()
+      for j,cand in enumerate(q['candidates']):
+       if not cand['allowed']:continue
+       key=q['frame'],q['new_ID'],cand['old_ID'];a=lookup[seq,*key];scores.append(dict(mode=mode,seed=seed,scene=seq,frame=key[0],new_ID=key[1],old_ID=key[2],category=a['category'],identity_logit=float(identity[j]),continuity_unsafe_logit=float(continuity[j]),fused_unsafe_logit=float(fused[j]),base_advantage=float(adv[j]),adjusted_advantage=float(adv[j]-penalty[j]),accepted=key in acts[mode]))
+ c.write(c.OUT/'changed_actions.csv',changes);c.write(c.OUT/'candidate_scores.csv',scores);c.save(c.OUT/'action_counts.json',actioncounts);c.save(c.OUT/'key_cases.json',[r for r in scores if (r['scene'],r['frame'],r['new_ID'],r['old_ID']) in [('MOT17-11-FRCNN',62,17,6),('MOT17-05-FRCNN',254,54,29)]);print('Primary passes all comparators:',passes,flush=True)
+ print('COMBINED',json.dumps([r for r in rr if r['sequence']=='COMBINED_SEQ'],indent=2),flush=True)
+if __name__=='__main__':main()

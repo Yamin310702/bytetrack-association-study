@@ -1,0 +1,8 @@
+"""Post-forward loaded parameter storage breakdown, no inference/training."""
+import common113 as c
+from model82 import load
+import json
+p=c.verify();assert (c.OUT/'forward_complete.json').exists();m,_=load(p['checkpoint']);saved=json.loads((c.OUT/'model_storage.json').read_text());det=dict(parameters=sum(x.numel() for x in m.detector.parameters()),parameter_bytes=sum(x.numel()*x.element_size() for x in m.detector.parameters()),buffer_bytes=sum(x.numel()*x.element_size() for x in m.detector.buffers()));motion=dict(parameters=sum(x.numel() for x in m.head_parameters()),parameter_bytes=sum(x.numel()*x.element_size() for x in m.head_parameters()),buffer_bytes=0);assert det['parameters']+motion['parameters']==saved['YOLO_motion_shared']['parameters'];assert det['parameter_bytes']+motion['parameter_bytes']==saved['YOLO_motion_shared']['parameter_bytes'];rows=[]
+for name,parts in [('Official_ByteTrack',[det]),('V82',[saved['YOLO_motion_shared'],saved['OSNet'],saved['identity_ranker']]),('V95',[saved['YOLO_motion_shared'],saved['OSNet'],saved['identity_ranker'],saved['V95_s20261203']])]:
+ total={k:sum(r[k] for r in parts) for k in ['parameters','parameter_bytes','buffer_bytes']};rows.append(dict(method=name,**total,parameter_buffer_MiB=(total['parameter_bytes']+total['buffer_bytes'])/2**20))
+c.save(c.OUT/'model_comparison_storage.json',dict(detector_only=det,motion_only=motion,required_loaded_modules=rows,scope='Inference model parameters/buffers only; not activations, state or peak RSS. OSNet counts the entire loaded model, including its unused inference classifier. Official uses same YOLO detector portion, not the motion head. One V95 seed at a time, not all3 model copies.'));print(json.dumps(rows,indent=2))

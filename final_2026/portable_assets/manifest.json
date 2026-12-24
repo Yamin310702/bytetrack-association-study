@@ -1,0 +1,317 @@
+{
+  "format_version": 1,
+  "scenes": [
+    "MOT17-04-FRCNN",
+    "MOT17-05-FRCNN",
+    "MOT17-11-FRCNN"
+  ],
+  "inputs": [
+    {
+      "scene": "MOT17-04-FRCNN",
+      "frames": 1050,
+      "fps": 30,
+      "images": "data/MOT17-04-FRCNN/img1",
+      "seqinfo": "data/MOT17-04-FRCNN/seqinfo.ini",
+      "GT": "data/MOT17-04-FRCNN/gt/gt.txt",
+      "cache": "cache/MOT17-04-FRCNN.npz"
+    },
+    {
+      "scene": "MOT17-05-FRCNN",
+      "frames": 837,
+      "fps": 14,
+      "images": "data/MOT17-05-FRCNN/img1",
+      "seqinfo": "data/MOT17-05-FRCNN/seqinfo.ini",
+      "GT": "data/MOT17-05-FRCNN/gt/gt.txt",
+      "cache": "cache/MOT17-05-FRCNN.npz"
+    },
+    {
+      "scene": "MOT17-11-FRCNN",
+      "frames": 900,
+      "fps": 30,
+      "images": "data/MOT17-11-FRCNN/img1",
+      "seqinfo": "data/MOT17-11-FRCNN/seqinfo.ini",
+      "GT": "data/MOT17-11-FRCNN/gt/gt.txt",
+      "cache": "cache/MOT17-11-FRCNN.npz"
+    }
+  ],
+  "seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "primary_seed": 20261203,
+  "biases": {
+    "20261201": 1,
+    "20261202": 0,
+    "20261203": 2
+  },
+  "models": [
+    {
+      "seed": 20261201,
+      "scene": "MOT17-04-FRCNN",
+      "path": "models/relink/s20261201/MOT17-04-FRCNN.pt",
+      "sha256": "070ca12b5837feec0a276a5a532b320e1b371d2e9fdfcde0ebdf9800f3342ebe"
+    },
+    {
+      "seed": 20261201,
+      "scene": "MOT17-05-FRCNN",
+      "path": "models/relink/s20261201/MOT17-05-FRCNN.pt",
+      "sha256": "2de2c06d326fd0c4af86e4ac8a2ea636e019c43e06917a794b18cba5cbe91e25"
+    },
+    {
+      "seed": 20261201,
+      "scene": "MOT17-11-FRCNN",
+      "path": "models/relink/s20261201/MOT17-11-FRCNN.pt",
+      "sha256": "1cae3db7686179e0448ff790b45f45a5dee9b4d37a4c608577a2f381d6d8a1d6"
+    },
+    {
+      "seed": 20261202,
+      "scene": "MOT17-04-FRCNN",
+      "path": "models/relink/s20261202/MOT17-04-FRCNN.pt",
+      "sha256": "1f87f2c692ce4159f0d8704cdd529d0901f23e8c4e4e835dcc72188df27da3e6"
+    },
+    {
+      "seed": 20261202,
+      "scene": "MOT17-05-FRCNN",
+      "path": "models/relink/s20261202/MOT17-05-FRCNN.pt",
+      "sha256": "6869f90783adf05682f1a9f168bf15ff95663f225d6b4ec3b10c139e892689ff"
+    },
+    {
+      "seed": 20261202,
+      "scene": "MOT17-11-FRCNN",
+      "path": "models/relink/s20261202/MOT17-11-FRCNN.pt",
+      "sha256": "bdedd91d37a0f795366274e6628f001890edc647ec6ad0e5afbbcdd8e86deba6"
+    },
+    {
+      "seed": 20261203,
+      "scene": "MOT17-04-FRCNN",
+      "path": "models/relink/s20261203/MOT17-04-FRCNN.pt",
+      "sha256": "0c8214d1f1650287ef05f24ecc7133de8851155f127b2f1d6eb2093e56bff6b2"
+    },
+    {
+      "seed": 20261203,
+      "scene": "MOT17-05-FRCNN",
+      "path": "models/relink/s20261203/MOT17-05-FRCNN.pt",
+      "sha256": "bf1cfe3413bb3bec7516a6c89638bf055a7aa1bad062c76ef1d8576960852a9e"
+    },
+    {
+      "seed": 20261203,
+      "scene": "MOT17-11-FRCNN",
+      "path": "models/relink/s20261203/MOT17-11-FRCNN.pt",
+      "sha256": "815e2ba6060689d46339c8c92be8f5e7cc8d821f0c3d94686b20a6afc68e8063"
+    }
+  ],
+  "trained_models": [
+    {
+      "seed": 20261201,
+      "scene": "MOT17-04-FRCNN",
+      "path": "models/person/s20261201/MOT17-04-FRCNN.pt",
+      "sha256": "30781ad004bcee473b8b3e554cd01b93f5639a87f41633c09360d44c634bac52"
+    },
+    {
+      "seed": 20261201,
+      "scene": "MOT17-05-FRCNN",
+      "path": "models/person/s20261201/MOT17-05-FRCNN.pt",
+      "sha256": "ea33db1dd65e85db03f9c3911ac0359d49df7524e746a55a71835776cd4d78d7"
+    },
+    {
+      "seed": 20261201,
+      "scene": "MOT17-11-FRCNN",
+      "path": "models/person/s20261201/MOT17-11-FRCNN.pt",
+      "sha256": "f07c211e80024e98748713e8321f0e01b9904216c36f9c96d3565a1b50996e2d"
+    },
+    {
+      "seed": 20261202,
+      "scene": "MOT17-04-FRCNN",
+      "path": "models/person/s20261202/MOT17-04-FRCNN.pt",
+      "sha256": "0975f1f1a47bfb9cab53320817e3ccc9c45a5101ddda42173d2000a961309278"
+    },
+    {
+      "seed": 20261202,
+      "scene": "MOT17-05-FRCNN",
+      "path": "models/person/s20261202/MOT17-05-FRCNN.pt",
+      "sha256": "5b25e588816f95208a8f719402b8bc4ba4ab2e069181e983652ed25225a08ef9"
+    },
+    {
+      "seed": 20261202,
+      "scene": "MOT17-11-FRCNN",
+      "path": "models/person/s20261202/MOT17-11-FRCNN.pt",
+      "sha256": "3e36be02669e19c232ca0754a84510f96bfa64bffebd6e0270d9ba152261ba1f"
+    },
+    {
+      "seed": 20261203,
+      "scene": "MOT17-04-FRCNN",
+      "path": "models/person/s20261203/MOT17-04-FRCNN.pt",
+      "sha256": "3c526f116522d2afb0b548f61c1482a3ad28556a0b862b8e43f35935830f77fe"
+    },
+    {
+      "seed": 20261203,
+      "scene": "MOT17-05-FRCNN",
+      "path": "models/person/s20261203/MOT17-05-FRCNN.pt",
+      "sha256": "a30c1822eb79486f2f2843994e2329f2dd9de7169f231a3fa1aa813ab02b67ae"
+    },
+    {
+      "seed": 20261203,
+      "scene": "MOT17-11-FRCNN",
+      "path": "models/person/s20261203/MOT17-11-FRCNN.pt",
+      "sha256": "18a64ff2ace9f12c459ced2752b2524320a717705b9e5ddf9f31536477541f15"
+    }
+  ],
+  "official": "d1bf0191adff59bc8fcfeaa0b33d3d1642552a99",
+  "checkpoint": "models/joint_motion.pt",
+  "rank_checkpoint": "models/ranker.pt",
+  "excluded": [
+    "dancetrack0016",
+    "dancetrack0020"
+  ],
+  "notes": "Frozen development-only three-scene comparison. Full CUDA neural inference; original CPU Kalman/Hungarian and IO. No new training or tuning. Fresh-input results must be re-evaluated, never assumed equal to CPU archives.",
+  "provenance": [
+    {
+      "module": "features129",
+      "original": "conflict_rivalry_relink_v129/features129.py",
+      "original_sha256": "6b71dfbe9c1c0712cd3ce765f658c5b2fcde8f1d40ed85c9b0cc61e2e5953ba8",
+      "portable_sha256": "f6bbfcad6eac139234b584b0f700ed6c8dff93038621a65734e7088d9f1328e5",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "assignment",
+      "original": "modular_bytetrack/assignment.py",
+      "original_sha256": "55ef71d5c6282f9a455100ddf17ecf827f989ce37e708cebe332a697e4592a98",
+      "portable_sha256": "55ef71d5c6282f9a455100ddf17ecf827f989ce37e708cebe332a697e4592a98",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "age125",
+      "original": "age_relink_v125/age125.py",
+      "original_sha256": "8ec81be49063f143d7e8d33bae86ffc6f95030998ad9cfe72861797a40584b2a",
+      "portable_sha256": "8ec81be49063f143d7e8d33bae86ffc6f95030998ad9cfe72861797a40584b2a",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "decoder96",
+      "original": "frozen_validation_v96/decoder96.py",
+      "original_sha256": "1d6b6f86761b6ad7ac32c9c33a73e5fe18cce2e61d41e33ccc6f24737c5e44db",
+      "portable_sha256": "1d6b6f86761b6ad7ac32c9c33a73e5fe18cce2e61d41e33ccc6f24737c5e44db",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "features",
+      "original": "shared_yolov8_motion/rollout_data_v31/features.py",
+      "original_sha256": "8e783b757e5f9f14b5393ab23214a486d37fceb8858efad3d2ce37b10b5decb2",
+      "portable_sha256": "8e783b757e5f9f14b5393ab23214a486d37fceb8858efad3d2ce37b10b5decb2",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "matching_geometry",
+      "original": "modular_bytetrack/lost_size_study/matching_geometry.py",
+      "original_sha256": "1db71b8485424c952b2c80adee13d897cdf81ad4574df61b84ff3eb3580281db",
+      "portable_sha256": "1db71b8485424c952b2c80adee13d897cdf81ad4574df61b84ff3eb3580281db",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "stream125",
+      "original": "age_relink_v125/stream125.py",
+      "original_sha256": "0c1a8f481d6a7f062a5c8b3869baa4d16923c8eecdbf174889b0810471283b36",
+      "portable_sha256": "0c1a8f481d6a7f062a5c8b3869baa4d16923c8eecdbf174889b0810471283b36",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "collect127",
+      "original": "long_gap_finetune_v127/collect127.py",
+      "original_sha256": "0443fce8018114013f8f92452fe4568b25a15af2f4a2ea68cdf21bc5703bc540",
+      "portable_sha256": "92a3ada9c83d43300f43659910d10c861c4ba4db834a3ebc3cbc8e00b1ab43f0",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "features96",
+      "original": "frozen_validation_v96/features96.py",
+      "original_sha256": "8de6ba301ceaaeff4427b74f4438bc1ac95dffc9085c82b13a1057bd5dc33fb5",
+      "portable_sha256": "8de6ba301ceaaeff4427b74f4438bc1ac95dffc9085c82b13a1057bd5dc33fb5",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "kalman",
+      "original": "modular_bytetrack/kalman.py",
+      "original_sha256": "bfe4708ea7e881a311e41332bcab913b5137229d81308bd398c887a150534a66",
+      "portable_sha256": "bfe4708ea7e881a311e41332bcab913b5137229d81308bd398c887a150534a66",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "model137",
+      "original": "frozen_continuity_margin_v137/model137.py",
+      "original_sha256": "133c926bc88cab2dfb66e148851da6ee250539669a8d41cf85874213148f5d6b",
+      "portable_sha256": "d5d06339c6266d6d635ffce8bc9f6ff7576020efef2c85a8d9a26cbb855aa222",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "model135",
+      "original": "separate_identity_continuity_v135/model135.py",
+      "original_sha256": "023b83ce2d455fa8e930eb568f02f58a117d078349f62fb291933a094365bfb6",
+      "portable_sha256": "871426755c191cb1629241bacc6cb8799d68ee9ce1f691633152e05c5a959033",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "model129",
+      "original": "conflict_rivalry_relink_v129/model129.py",
+      "original_sha256": "15db6602ca8f5f1255e6763ad42c19a6add3dc4528aa1af03e88e0b7fe2a1aed",
+      "portable_sha256": "15db6602ca8f5f1255e6763ad42c19a6add3dc4528aa1af03e88e0b7fe2a1aed",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "model95",
+      "original": "learned_relink_v95/model95.py",
+      "original_sha256": "40a71578dc4211494fa87ca8f761ba997faea19880c4f54552c02fa789eaf238",
+      "portable_sha256": "40a71578dc4211494fa87ca8f761ba997faea19880c4f54552c02fa789eaf238",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "features95",
+      "original": "learned_relink_v95/features95.py",
+      "original_sha256": "68a08bc57f64ad226a20126bae0fce781e6144ef22f0dd265bf79325ca3b0cfa",
+      "portable_sha256": "68a08bc57f64ad226a20126bae0fce781e6144ef22f0dd265bf79325ca3b0cfa",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "tracker84",
+      "original": "appearance_memory_v84/tracker84.py",
+      "original_sha256": "17ac9345296ce818d221490d39aa76f49b745174fc08d9cc79a4df3a3158b3f5",
+      "portable_sha256": "17ac9345296ce818d221490d39aa76f49b745174fc08d9cc79a4df3a3158b3f5",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "size_tracker",
+      "original": "modular_bytetrack/lost_size_study/size_tracker.py",
+      "original_sha256": "72385556001bccd5b36d77b07ac45905d5bc3c4ee6c55697b85bc5908e545263",
+      "portable_sha256": "72385556001bccd5b36d77b07ac45905d5bc3c4ee6c55697b85bc5908e545263",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "ambiguity",
+      "original": "modular_bytetrack/ambiguity_recovery/ambiguity.py",
+      "original_sha256": "afa8a40dde10461371b0f4924e0c261c7de57396598e334251e0ba8cfd52e090",
+      "portable_sha256": "afa8a40dde10461371b0f4924e0c261c7de57396598e334251e0ba8cfd52e090",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "gate",
+      "original": "selective_gap_gate_v48/gate.py",
+      "original_sha256": "a6c8d6976a682ce2335d19d49425f8f72cefa1ce2f24968a9fd56710670aa0e2",
+      "portable_sha256": "a6c8d6976a682ce2335d19d49425f8f72cefa1ce2f24968a9fd56710670aa0e2",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "fusion",
+      "original": "epoch4_adaptive_fusion_v66/fusion.py",
+      "original_sha256": "b22d7f36a4b9a86feb18a25140ca9788944aa5af785a1f2a8c78a4f0f2c874c6",
+      "portable_sha256": "746a7d013487202506de50625948c546b04d138fee592d61163abcbe02ca8f36",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    },
+    {
+      "module": "network",
+      "original": "shared_yolov8_motion/rollout_data_v31/network.py",
+      "original_sha256": "2b7d30b154906025792b5de651df042fef612e1d22bc66b2157b29f04b23d443",
+      "portable_sha256": "2b7d30b154906025792b5de651df042fef612e1d22bc66b2157b29f04b23d443",
+      "changes": "Remove historical plan import/main; fusion base checkpoint relocated if applicable"
+    }
+  ]
+}

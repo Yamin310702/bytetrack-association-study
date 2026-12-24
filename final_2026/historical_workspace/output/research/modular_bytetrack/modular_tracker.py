@@ -1,0 +1,83 @@
+"""Own tracking modules. GT-free, detector-independent; no external tracking/filter/assignment API."""
+from dataclasses import dataclass
+import numpy as np
+from kalman import KalmanFilter
+from assignment import iou_matrix,match_overlaps
+
+@dataclass(frozen=True)
+class Config:
+    motion: bool = True
+    assignment: str = 'hungarian'
+    two_stage: bool = True
+    high: float = .60
+    low: float = .10
+    high_iou: float = .30
+    low_iou: float = .50
+    max_missed: int = 30
+
+@dataclass
+class Track:
+    id: int
+    box: np.ndarray
+    filter: object
+    last_seen: int
+    confirmed: bool
+    state: str = 'tracked'
+
+class Tracker:
+    def __init__(self, config=Config()):
+        if not 0<=config.low<config.high<=1 or config.max_missed<0:
+            raise ValueError('Invalid thresholds or retention')
+        self.config,self.frame,self.next_id = config,0,1
+        self.tracks=[]
+        self.events=[]
+
+    def update(self, detections):
+        # Each input row: x1,y1,x2,y2,score. Person class filtering happens in detector adapter.
+        d = np.asarray(detections,dtype=float).reshape(-1,5)
+        if not np.isfinite(d).all() or np.any(d[:,2:4]<=d[:,:2]) or np.any((d[:,4]<0)|(d[:,4]>1)):
+            raise ValueError('Invalid detections')
+        self.frame+=1
+        cfg=self.config
+        self.tracks=[t for t in self.tracks if self.frame-t.last_seen-1 <= (cfg.max_missed if t.confirmed else 0)]
+        predictions={t.id:(t.filter.predict() if cfg.motion else t.box.copy()) for t in self.tracks}
+        high=np.flatnonzero(d[:,4]>=cfg.high).tolist()
+        low=np.flatnonzero((d[:,4]>=cfg.low)&(d[:,4]<cfg.high)).tolist()
+        used_tracks,used_dets=set(),set()
+        outputs=[]
+        def stage(pool,indices,minimum,name):
+            if not pool or not indices:return
+            ov=iou_matrix([predictions[t.id] for t in pool],d[indices,:4])
+            for i,j in match_overlaps(ov,minimum,cfg.assignment):
+                t,k=pool[i],indices[j]
+                if cfg.motion:t.filter.update(d[k,:4])
+                t.box=d[k,:4].copy();t.last_seen=self.frame;t.confirmed=True;t.state='tracked'
+                used_tracks.add(t.id);used_dets.add(k)
+                outputs.append([self.frame,t.id,*t.box,float(d[k,4])])
+                self.events.append(dict(frame=self.frame,track_id=t.id,det_index=k,stage=name,IoU=float(ov[i,j])))
+        # 1. Confirmed active AND retained lost tracks have priority for high-score detections.
+        stage([t for t in self.tracks if t.confirmed],high,cfg.high_iou,'high')
+        # 2. Only previously active confirmed tracks get low-score matching (ByteTrack-style scope).
+        if cfg.two_stage:
+            stage([t for t in self.tracks if t.confirmed and t.id not in used_tracks and t.last_seen==self.frame-1],low,cfg.low_iou,'low')
+        # 3. Confirm tentative tracks using remaining high-score detections.
+        stage([t for t in self.tracks if not t.confirmed],[k for k in high if k not in used_dets],cfg.high_iou,'confirmation')
+        self.tracks=[t for t in self.tracks if t.confirmed]
+        for t in self.tracks:
+            if t.id not in used_tracks:t.state='lost'
+        for k in high:
+            if k in used_dets:continue
+            box=d[k,:4].copy()
+            t=Track(self.next_id,box,KalmanFilter(box) if cfg.motion else None,self.frame,self.frame==1)
+            self.next_id+=1;self.tracks.append(t)
+            self.events.append(dict(frame=self.frame,track_id=t.id,det_index=k,stage='birth',IoU=''))
+            if t.confirmed:outputs.append([self.frame,t.id,*box,float(d[k,4])])
+        assert len({q[1] for q in outputs})==len(outputs)
+        return outputs
+
+VARIANTS={
+    'A_iou_greedy':dict(motion=False,assignment='greedy',two_stage=False),
+    'B_kalman_greedy':dict(motion=True,assignment='greedy',two_stage=False),
+    'C_kalman_hungarian':dict(motion=True,assignment='hungarian',two_stage=False),
+    'D_two_stage':dict(motion=True,assignment='hungarian',two_stage=True),
+}

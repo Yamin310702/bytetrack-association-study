@@ -1,0 +1,55 @@
+{
+  "device": "cuda",
+  "arms": [
+    "official",
+    "combined"
+  ],
+  "precision": "FP32",
+  "OSNet_max_batch": 64,
+  "scenes": [
+    "MOT17-04-FRCNN",
+    "MOT17-05-FRCNN",
+    "MOT17-11-FRCNN"
+  ],
+  "accuracy_seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "timing_seed": 20261203,
+  "official_source_commit": "d1bf0191adff59bc8fcfeaa0b33d3d1642552a99",
+  "official_config": {
+    "track_thresh": 0.6,
+    "track_buffer": 30,
+    "match_thresh": 0.9,
+    "mot20": false
+  },
+  "repeats": 4,
+  "pair_order": [
+    [
+      "official",
+      "combined"
+    ],
+    [
+      "combined",
+      "official"
+    ],
+    [
+      "combined",
+      "official"
+    ],
+    [
+      "official",
+      "combined"
+    ]
+  ],
+  "warmup": 10,
+  "max_frames": 0,
+  "position_definition": "output common GT targets + pre-association priors/common source frame;coverage/exclusions required",
+  "platform": "Kaggle",
+  "visible_GPU_count": 1,
+  "CUDA_VISIBLE_DEVICES": "0",
+  "physical_GPU_UUID": "GPU-49cf2c80-ff21-7e63-c81f-f6207a171160",
+  "physical_GPU_index": 0,
+  "normalized_GPU_UUID": "49cf2c80ff217e63c81ff6207a171160"
+}

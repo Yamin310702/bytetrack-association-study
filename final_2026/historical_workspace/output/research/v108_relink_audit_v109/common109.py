@@ -1,0 +1,17 @@
+from pathlib import Path
+import sys,json,datetime
+H=Path(__file__).resolve().parent;ROOT=H.parent;OUT=H/'results';sys.path.insert(0,str(ROOT/'protected_relink_v108'));import common108 as a
+save=a.save;write=a.write;sha=a.sha;module=a.module
+SEED=20261203
+
+def freeze():
+ if (OUT/'plan.json').exists():return verify()
+ p=a.verify();d=dict(created_UTC=datetime.datetime.now(datetime.timezone.utc).isoformat(),parent_plan_sha256=sha(a.OUT/'plan.json'),parent_selection_sha256=sha(a.OUT/'selection.json'),parent_model_lock_sha256=sha(a.OUT/'model_lock.json'),parent_predictions=[dict(path=r['path'],sha256=r['sha256']) for r in json.loads((a.OUT/'external_complete.json').read_text())['predictions']],seed=SEED,scenes=p['selected'],train_scenes=p['scenes'],excluded=p['excluded'],targets=[dict(scene='dancetrack0023',frame=819,new_ID=86,old_ID=77,role='known_wrong_person'),dict(scene='dancetrack0027',frame=141,new_ID=12,old_ID=11,role='candidate_cause_of_extra_switch145'),dict(scene='dancetrack0023',frame=1392,new_ID=125,old_ID=121,role='correct_relink_to_preserve')],methods=['V95','V108','block_wrong819','block_ambiguous141','block_both','block_correct1392','teacher_veto','candidate_only','no_match_only'],intervention='Only veto original selected query at declared frame;leave query unmatched,rerun assignment. No retry/alternative for that query. Preserve previous outputs exactly. GT-picked rejection is diagnostic,not deployable.',ablations='Teacher-veto masks every candidate with original teacher advantage<=0 at all frames. Candidate-only keeps V108 candidate correction and teacher no-match. No-match-only keeps teacher candidate and V108 no-match. These are diagnostics,not externally selected settings.',gate_study=dict(seed=SEED,motion_IoU_grid=[0,.1,.3,.5],max_abs_log_scale_grid=[.25,.5,1,None],condition='Only V95-rejected (teacher advantage<=0) candidates require BOTH motion IoU>=floor and max(abs(log_width_ratio),abs(log_height_ratio))<=bound;other runtime guards unchanged. Fixed margin0. Grid declared before training-only calibration. Hypothesis motivated by previously inspected development examples;not independent.',selection='Training-only new-head OOF native metrics vs same-seed V95: allscenesFN<=,IDSW<=,IDF1>=;strictcombinedIDSWlower;retain ALL actual V95verified-correct action keys;knownwrong-person actions notmorethanV95. Choose lowerIDSW,higherIDF1,lowerFN,lowerIoUfloor,largerscalebound ties. ElseOFF V95. Lockbeforegate-development replay. No change after external outcomes.'),scope='Selected V108 seed3 only;seeds1/2 are V95fallback. No new training or checkpoint changes. Already-used0023/24/27development only. Never0016/0020imagesGT. Trace and oracle diagnostics do not constitute learned improvements.',sources={f.name:sha(f) for f in H.glob('*.py')})
+ save(OUT/'plan.json',d);save(OUT/'plan_lock.json',dict(sha256=sha(OUT/'plan.json')));return d
+
+def verify():
+ a.verify();p=json.loads((OUT/'plan.json').read_text());assert sha(OUT/'plan.json')==json.loads((OUT/'plan_lock.json').read_text())['sha256'];assert sha(a.OUT/'plan.json')==p['parent_plan_sha256'];assert sha(a.OUT/'selection.json')==p['parent_selection_sha256'];assert sha(a.OUT/'model_lock.json')==p['parent_model_lock_sha256'];assert not set(p['scenes'])&set(p['excluded'])
+ for r in p['parent_predictions']:assert sha(r['path'])==r['sha256']
+ for f,h in p['sources'].items():assert sha(H/f)==h
+ return p
+if __name__=='__main__':print(freeze())

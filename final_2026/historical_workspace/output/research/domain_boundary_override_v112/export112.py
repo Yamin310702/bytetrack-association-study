@@ -1,0 +1,7 @@
+import common112 as c
+import pickle,json
+p=c.verify();rows=pickle.load((c.OUT/'examples.pkl').open('rb'));identities={r['case']:r for r in pickle.load((c.OUT/'identity_examples.pkl').open('rb'))};pairs=[]
+for r in rows:
+ for j,old in enumerate(r['candidate_IDs']):
+  x=r['pair'][j];pairs.append(dict(scene=r['scene'],frame=r['frame'],original_confirmation=r.get('original_confirmation',r['frame']),temporal_age=r.get('temporal_age',0),new_ID=r['new_ID'],old_ID=old,target_GT=identities[r['case']].get('target_GT'),identity_label=int(r['identity_labels'][j]),identity_reason=r['identity_reasons'][j],action_label=int(r['labels'][j]),eligible_override=bool(r['eligible'][j]),allowed=bool(r['allowed'][j]),weight=float(r['weights'][j]),V95_margin=float(x[26]),V108_margin=float(x[27]),confirmed_boundary_impostor=bool(r['eligible'][j] and r['identity_reasons'][j]=='different_person' and ((-1<=x[26]<=0) or x[27]>0)),preservation_intent=bool(r['future_preservation_risks'][j]),new_refs=json.dumps(r['new_refs']),source_refs=json.dumps(r['source_refs'][j]),provenance='|'.join(r['provenance'])))
+c.write(c.OUT/'all_training_pairs.csv',pairs);c.save(c.OUT/'training_export_receipt.json',dict(view_rows=len(rows),pair_rows=len(pairs),includes_temporal=True,data_sha256=c.sha(c.OUT/'examples.pkl'),output_sha256=c.sha(c.OUT/'all_training_pairs.csv')));print('Exported reviewable initial+temporal training metadata:',len(pairs),'pairs');c.verify()

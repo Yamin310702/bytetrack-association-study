@@ -1,0 +1,10 @@
+ultralytics==8.4.220
+lap==0.5.13
+cython-bbox==0.1.5
+numpy
+scipy
+pandas
+matplotlib
+psutil
+pillow
+# Keep the platform-provided matching torch/torchvision CUDA build.

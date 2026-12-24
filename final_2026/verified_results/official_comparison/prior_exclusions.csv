@@ -1,0 +1,5 @@
+method,total_prior_rows,unconfirmed,no_source_id,no_source_GT_match,no_target_GT,qualified_rows,duplicates_removed,selected_rows
+Official_ByteTrack,42280,0,0,4856,450,36974,273,36701
+Combined_s20261201,50697,454,0,8576,408,41259,253,41006
+Combined_s20261202,50697,454,0,8576,408,41259,253,41006
+Combined_s20261203,50697,454,0,8576,408,41259,253,41006
